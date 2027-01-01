@@ -33,7 +33,7 @@ export function PageHeader({
             </li>
           </ol>
         </nav>
-        <h1 className="mt-8 text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
+        <h1 className="mt-8 text-4xl leading-display font-medium tracking-tight sm:text-5xl">
           {title}
         </h1>
         {children && (

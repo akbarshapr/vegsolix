@@ -8,9 +8,9 @@ import { buttonClasses } from "@/components/ui/Button";
 import { quoteCta } from "@/content/nav";
 import { common, enquiryCopy } from "@/content/pages";
 import { useEnquiryList } from "@/lib/enquiry-list";
-import { whatsappGreeting, whatsappUrl } from "@/lib/whatsapp";
+import { whatsappUrl } from "@/lib/whatsapp";
 
-const waHref = whatsappUrl(whatsappGreeting);
+const waHref = whatsappUrl(common.whatsappGreeting);
 
 /**
  * Bottom-of-screen actions. With products in the enquiry list, a bar that

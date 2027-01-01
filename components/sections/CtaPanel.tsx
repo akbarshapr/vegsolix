@@ -2,7 +2,7 @@ import { Container } from "@/components/layout/Container";
 import { ButtonLink } from "@/components/ui/Button";
 import { quoteCta } from "@/content/nav";
 import { common, ctaCopy } from "@/content/pages";
-import { whatsappGreeting, whatsappUrl } from "@/lib/whatsapp";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 /**
  * Closing call to action: the PDF's navy "Get in touch" panel, the one
@@ -27,7 +27,7 @@ export function CtaPanel() {
               {quoteCta.label}
             </ButtonLink>
             <ButtonLink
-              href={whatsappUrl(whatsappGreeting)}
+              href={whatsappUrl(common.whatsappGreeting)}
               newTab
               variant="outline-light"
               size="lg"

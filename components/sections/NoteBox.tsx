@@ -11,9 +11,7 @@ export function NoteBox({ className }: { className?: string }) {
       <h2 id="catalogue-note" className="text-base font-medium">
         {catalogueNote.title}
       </h2>
-      <p className="mt-2 max-w-3xl text-[0.9375rem] text-ink">
-        {catalogueNote.body}
-      </p>
+      <p className="mt-2 max-w-3xl text-md text-ink">{catalogueNote.body}</p>
     </aside>
   );
 }

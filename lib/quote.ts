@@ -1,15 +1,15 @@
+import { quoteCopy, quoteMessageCopy } from "@/content/pages";
 import { getProduct, productName } from "@/content/products";
-import { site } from "@/content/site";
 import { monthNames } from "@/lib/months";
+
+const errorText = quoteCopy.errors;
+const label = quoteMessageCopy;
 
 export const quantityUnits = ["kg", "tonnes", "cartons", "containers"] as const;
 export type QuantityUnit = (typeof quantityUnits)[number];
 
 /** Product value for "a product that is not in the list". */
 export const OTHER_PRODUCT = "other";
-export const OTHER_PRODUCT_LABEL = "Other product (see message)";
-
-export const DEFAULT_LOCATION = "United Arab Emirates";
 
 /**
  * Character limits. They keep the WhatsApp and email links short enough to
@@ -71,7 +71,7 @@ export function initialQuoteValues(slugs: string[] = []): QuoteFormValues {
       : [emptyLine()],
     packing: "",
     destination: "",
-    location: DEFAULT_LOCATION,
+    location: quoteCopy.delivery.locationDefault,
     requiredDate: "",
     name: "",
     company: "",
@@ -97,9 +97,6 @@ function parseDate(value: string): { y: number; m: number; d: number } | null {
   return valid ? { y, m, d } : null;
 }
 
-const tooLong = (max: number) =>
-  `Keep this to ${max.toLocaleString("en")} characters or fewer.`;
-
 /**
  * Only the name, the destination, and at least one product or a message
  * are required. Returns an empty object when the values are valid.
@@ -110,17 +107,17 @@ export function validateQuote(v: QuoteFormValues): QuoteErrors {
 
   v.lines.forEach((line, i) => {
     if (line.quantity.length > limits.quantity) {
-      lineErrors[i] = tooLong(limits.quantity);
+      lineErrors[i] = errorText.tooLong(limits.quantity);
     } else if (!line.product && line.quantity.trim()) {
-      lineErrors[i] = "Choose a product for this quantity, or remove the row.";
+      lineErrors[i] = errorText.quantityWithoutProduct;
     } else if (
       line.product &&
       line.product !== OTHER_PRODUCT &&
       !getProduct(line.product)
     ) {
-      lineErrors[i] = "Choose a product from the list.";
+      lineErrors[i] = errorText.unknownProduct;
     } else if (!(quantityUnits as readonly string[]).includes(line.unit)) {
-      lineErrors[i] = "Choose a unit from the list.";
+      lineErrors[i] = errorText.unknownUnit;
     }
   });
   if (Object.keys(lineErrors).length) errors.lines = lineErrors;
@@ -128,32 +125,31 @@ export function validateQuote(v: QuoteFormValues): QuoteErrors {
   const chosen = v.lines.filter((line) => line.product);
   const message = v.message.trim();
   if (!chosen.length && !message) {
-    errors.products = "Choose at least one product, or write a message.";
+    errors.products = errorText.productsOrMessage;
   }
 
   if (!v.destination.trim()) {
-    errors.destination = "Enter the destination port or airport.";
+    errors.destination = errorText.destination;
   }
-  if (!v.name.trim()) errors.name = "Enter your name.";
+  if (!v.name.trim()) errors.name = errorText.name;
 
   const email = v.email.trim();
   if (email && !EMAIL_RE.test(email)) {
-    errors.email = "Enter an email address like name@company.com.";
+    errors.email = errorText.email;
   }
 
   const phone = v.phone.trim();
   const digits = phone.replace(/\D/g, "").length;
   if (phone && (!PHONE_CHARS_RE.test(phone) || digits < 7 || digits > 15)) {
-    errors.phone =
-      "Enter a phone number with the country code, like +971 50 123 4567.";
+    errors.phone = errorText.phone;
   }
 
   if (v.requiredDate && !parseDate(v.requiredDate)) {
-    errors.requiredDate = "Enter a valid date.";
+    errors.requiredDate = errorText.requiredDate;
   }
 
   if (chosen.some((line) => line.product === OTHER_PRODUCT) && !message) {
-    errors.message = "Describe the other product in your message.";
+    errors.message = errorText.describeOther;
   }
 
   const textLimits: [TextField, number][] = [
@@ -167,7 +163,7 @@ export function validateQuote(v: QuoteFormValues): QuoteErrors {
     ["message", limits.message],
   ];
   for (const [field, max] of textLimits) {
-    if (v[field].length > max) errors[field] = tooLong(max);
+    if (v[field].length > max) errors[field] = errorText.tooLong(max);
   }
 
   return errors;
@@ -208,7 +204,7 @@ export function toQuoteRequest(v: QuoteFormValues): QuoteRequest {
       .map((line) => {
         const product = getProduct(line.product);
         return {
-          product: product ? productName(product) : OTHER_PRODUCT_LABEL,
+          product: product ? productName(product) : label.otherProduct,
           quantity: clean(line.quantity),
           unit: line.unit,
         };
@@ -244,21 +240,21 @@ export function formatQuoteMessage(q: QuoteRequest): string {
   });
 
   const blocks: string[][] = [
-    [`Quote request for ${site.name}`],
-    products.length ? ["Products:", ...products] : [],
+    [label.heading],
+    products.length ? [`${label.products}:`, ...products] : [],
     rows([
-      ["Packing", q.packing],
-      ["Destination", q.destination],
-      ["Country/city", q.location],
-      ["Required by", q.requiredDate && formatDate(clean(q.requiredDate))],
+      [label.packing, q.packing],
+      [label.destination, q.destination],
+      [label.location, q.location],
+      [label.requiredDate, q.requiredDate && formatDate(clean(q.requiredDate))],
     ]),
     rows([
-      ["Name", q.name],
-      ["Company", q.company],
-      ["Phone", q.phone],
-      ["Email", q.email],
+      [label.name, q.name],
+      [label.company, q.company],
+      [label.phone, q.phone],
+      [label.email, q.email],
     ]),
-    clean(q.message) ? ["Message:", clean(q.message)] : [],
+    clean(q.message) ? [`${label.message}:`, clean(q.message)] : [],
   ];
 
   return blocks
@@ -272,9 +268,9 @@ export function quoteSubject(q: QuoteRequest): string {
   const names = q.lines.map((line) => line.product);
   const products = names.length
     ? names.slice(0, 2).join(", ") +
-      (names.length > 2 ? ` +${names.length - 2} more` : "")
+      (names.length > 2 ? ` ${label.moreProducts(names.length - 2)}` : "")
     : "";
-  return ["Quote request", products, clean(q.company) || clean(q.name)]
+  return [label.subject, products, clean(q.company) || clean(q.name)]
     .filter(Boolean)
     .join(" – ");
 }

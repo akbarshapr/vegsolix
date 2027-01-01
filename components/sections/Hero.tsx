@@ -17,7 +17,7 @@ export function Hero() {
         <Eyebrow>{hero.eyebrow}</Eyebrow>
         <h1
           id="hero-heading"
-          className="mt-5 max-w-5xl text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl lg:text-6xl"
+          className="mt-5 max-w-5xl text-4xl leading-display font-medium tracking-tight sm:text-5xl lg:text-6xl"
         >
           {hero.title}
         </h1>

@@ -6,9 +6,6 @@ import {
 } from "@/lib/quote";
 import { encodeText } from "@/lib/text";
 
-/** Greeting used by the general WhatsApp buttons. */
-export const whatsappGreeting = `Hello ${site.name}, I'd like to ask about your products.`;
-
 /** `https://wa.me/<digits with country code>`, with an optional prefilled message. */
 export function whatsappUrl(
   text?: string,

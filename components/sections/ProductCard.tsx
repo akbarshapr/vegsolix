@@ -14,14 +14,11 @@ import { availabilityText } from "@/lib/availability";
  */
 export function ProductCard({
   product,
-  headingLevel = "h3",
   variant = "full",
 }: {
   product: Product;
-  headingLevel?: "h2" | "h3";
   variant?: "full" | "compact";
 }) {
-  const Heading = headingLevel;
   const name = productName(product);
   const { card } = productsCopy;
   const availability = availabilityText(product.availability);
@@ -39,9 +36,7 @@ export function ProductCard({
       {variant === "full" ? (
         <>
           <div className="flex items-start justify-between gap-4">
-            <Heading className="text-lg leading-snug font-medium">
-              {name}
-            </Heading>
+            <h3 className="text-lg leading-snug font-medium">{name}</h3>
             {/* Catalogue number from the PDF; decorative, so hidden from screen readers. */}
             <span
               aria-hidden="true"
@@ -50,9 +45,7 @@ export function ProductCard({
               {productNumber(product)}
             </span>
           </div>
-          <p className="mt-2 text-[0.9375rem] text-muted">
-            {product.description}
-          </p>
+          <p className="mt-2 text-md text-muted">{product.description}</p>
           <div className="mt-5 border-y border-border text-sm">
             <dl className="divide-y divide-border">
               <div className="flex justify-between gap-4 py-2.5">
@@ -76,7 +69,7 @@ export function ProductCard({
         </>
       ) : (
         <>
-          <Heading className="text-lg leading-snug font-medium">{name}</Heading>
+          <h3 className="text-lg leading-snug font-medium">{name}</h3>
           <p className="mt-2 flex items-center gap-2 text-sm text-muted">
             <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
             <span>

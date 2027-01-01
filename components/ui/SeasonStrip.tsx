@@ -45,7 +45,7 @@ export function SeasonStrip({
             />
             <span
               className={cn(
-                "text-[0.6875rem] leading-none",
+                "text-2xs leading-none",
                 isNamed ? "font-medium text-heading" : "text-muted",
               )}
             >

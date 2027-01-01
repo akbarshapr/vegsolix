@@ -3,7 +3,7 @@ import { common } from "@/content/pages";
 import { fullAddress, mapsUrl, site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { mailtoUrl } from "@/lib/mailto";
-import { whatsappGreeting, whatsappUrl } from "@/lib/whatsapp";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 /**
  * Phone, WhatsApp, email and address, all built from content/site.ts.
@@ -31,7 +31,7 @@ export function ContactList({
       <li className="flex gap-3">
         <MessageCircle aria-hidden="true" className={cn(iconClass, "mt-3")} />
         <a
-          href={whatsappUrl(whatsappGreeting)}
+          href={whatsappUrl(common.whatsappGreeting)}
           target="_blank"
           rel="noopener noreferrer"
           className={linkClass}

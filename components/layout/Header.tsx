@@ -10,7 +10,7 @@ import { common } from "@/content/pages";
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
-      <Container className="relative flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
+      <Container className="relative flex h-16 items-center justify-between gap-4 lg:h-18">
         <Logo />
 
         <nav aria-label={common.mainNavLabel} className="hidden lg:block">
@@ -19,8 +19,8 @@ export function Header() {
               <li key={item.href}>
                 <NavLink
                   href={item.href}
-                  className="inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-medium text-muted transition-colors duration-150 hover:text-heading"
-                  activeClassName="text-heading underline decoration-rule-green decoration-2 underline-offset-[0.6rem]"
+                  className="inline-flex min-h-11 items-center px-3 text-md font-medium text-muted transition-colors duration-150 hover:text-heading"
+                  activeClassName="text-heading underline decoration-rule-green decoration-2 underline-offset-10"
                 >
                   {item.label}
                 </NavLink>

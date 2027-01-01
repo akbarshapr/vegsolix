@@ -17,7 +17,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  md: "min-h-11 px-5 text-[0.9375rem]",
+  md: "min-h-11 px-5 text-md",
   lg: "min-h-12 px-6 text-base",
 };
 
@@ -43,27 +43,6 @@ const Arrow = () => (
     className="size-[1.1em] shrink-0 transition-transform duration-150 group-hover/button:translate-x-0.5"
   />
 );
-
-export function Button({
-  variant,
-  size,
-  arrow,
-  className,
-  type = "button",
-  children,
-  ...props
-}: ComponentProps<"button"> & StyleProps) {
-  return (
-    <button
-      type={type}
-      className={buttonClasses({ variant, size, className })}
-      {...props}
-    >
-      {children}
-      {arrow && <Arrow />}
-    </button>
-  );
-}
 
 /**
  * Internal routes use next/link; external, tel: and mailto: hrefs render a

@@ -15,7 +15,7 @@ export default function NotFound() {
   return (
     <Container className="py-24 sm:py-32">
       <Eyebrow>{notFoundCopy.code}</Eyebrow>
-      <h1 className="mt-5 text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
+      <h1 className="mt-5 text-4xl leading-display font-medium tracking-tight sm:text-5xl">
         {notFoundCopy.title}
       </h1>
       <p className="mt-5 max-w-xl text-lg text-muted">{notFoundCopy.body}</p>

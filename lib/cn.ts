@@ -8,6 +8,8 @@ const twMerge = extendTailwindMerge({
     theme: {
       radius: ["card", "panel", "control", "pill"],
       font: ["heading", "sans"],
+      text: ["2xs", "md"],
+      leading: ["display"],
       shadow: ["soft"],
     },
   },

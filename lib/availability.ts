@@ -1,3 +1,4 @@
+import { availabilityCopy } from "@/content/pages";
 import type { Availability } from "@/content/products";
 import { formatRange, monthsInRange, type Month } from "@/lib/months";
 
@@ -5,11 +6,13 @@ import { formatRange, monthsInRange, type Month } from "@/lib/months";
 export function availabilityText(a: Availability): string {
   switch (a.kind) {
     case "year-round":
-      return a.peak ? `Year-round, peak ${formatRange(a.peak)}` : "Year-round";
+      return a.peak
+        ? availabilityCopy.peak(formatRange(a.peak))
+        : availabilityCopy.yearRound;
     case "seasonal":
-      return `Seasonal, approx. ${formatRange(a.window)}`;
+      return availabilityCopy.seasonal(formatRange(a.window));
     case "ask":
-      return "Seasonal; ask for current list";
+      return availabilityCopy.ask;
   }
 }
 

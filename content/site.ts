@@ -52,13 +52,14 @@ export const site = {
   },
 
   /**
-   * Address exactly as the PDF gives it. No PIN code until the owner confirms it.
+   * Address exactly as the PDF gives it, written once: the footer, the quote
+   * page, the map link and the structured data are all built from these fields.
+   * No PIN code until the owner confirms it.
    * TODO(owner): the previous site used "8/314A, Thalayolaparambu, Vaikom,
    * Kottayam, Kerala – 686605". Confirm whether the building number,
    * "Vaikom" and the PIN code should be added, and the spelling of "Cylon Kavala".
    */
   address: {
-    lines: ["Cylon Kavala", "Thalayolaparambu", "Kottayam", "Kerala", "India"],
     streetAddress: "Cylon Kavala, Thalayolaparambu",
     locality: "Kottayam",
     region: "Kerala",
@@ -68,6 +69,8 @@ export const site = {
 
   /** Navy from the PDF, for the browser toolbar and the web manifest. Keep in step with --palette-navy. */
   themeColor: "#12315c",
+  /** Page background for the web manifest. Keep in step with --palette-white. */
+  backgroundColor: "#ffffff",
 
   logo: {
     // Taken unchanged from the PDF. TODO(owner): replace with the original logo file (SVG) when available.
@@ -77,7 +80,12 @@ export const site = {
   },
 } as const;
 
-export const fullAddress = site.address.lines.join(", ");
+const { streetAddress, locality, region, country } = site.address;
+
+/** "Cylon Kavala, Thalayolaparambu, Kottayam, Kerala, India" */
+export const fullAddress = [streetAddress, locality, region, country].join(
+  ", ",
+);
 
 export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   fullAddress,

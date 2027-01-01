@@ -1,5 +1,6 @@
 /**
- * All page copy. Plain, specific, active voice, sentence case, no hype.
+ * All page copy, including the quote message, form errors and availability
+ * wording. Plain, specific, active voice, sentence case, no hype.
  * Facts come from the company PDF; do not add claims the owner hasn't confirmed.
  */
 import { site } from "@/content/site";
@@ -8,6 +9,9 @@ export const common = {
   skipLink: "Skip to content",
   home: "Home",
   logoAlt: `${site.shortName} – home`,
+  shareImageAlt: `${site.name} logo`,
+  /** Prefilled text of the general WhatsApp buttons. */
+  whatsappGreeting: `Hello ${site.name}, I'd like to ask about your products.`,
   menuOpen: "Open menu",
   menuClose: "Close menu",
   mainNavLabel: "Main",
@@ -96,7 +100,11 @@ export const ctaCopy = {
 };
 
 export const homeCopy = {
-  seo: { description: site.description },
+  seo: {
+    /** Also the default title of every page without its own. */
+    title: `${site.shortName} – Fresh vegetables and fruits from South India`,
+    description: site.description,
+  },
   hero: {
     eyebrow: site.tagline,
     title: "Fresh vegetables and fruits from South India for UAE buyers",
@@ -130,7 +138,6 @@ export const aboutCopy = {
   intro:
     "A Kerala-based exporter of fresh vegetables, fruits and agricultural produce from South India.",
   who: {
-    eyebrow: "About us",
     title: "Who we are",
     paragraphs: [
       `Vegsolix Exports LLP is a Kerala-based exporter of fresh vegetables, fruits and agricultural produce. We grow part of our produce on our own farms around South India. We have run a vegetable wholesale business since ${site.wholesaleSince}. That gives us more than two decades of experience in sourcing, grading and supplying fresh produce.`,
@@ -174,6 +181,14 @@ export const productsCopy = {
   },
 };
 
+/** Availability wording from the catalogue (PDF page 5). `months` is a range such as "Nov–Mar". */
+export const availabilityCopy = {
+  yearRound: "Year-round",
+  peak: (months: string) => `Year-round, peak ${months}`,
+  seasonal: (months: string) => `Seasonal, approx. ${months}`,
+  ask: "Seasonal; ask for current list",
+};
+
 export const enquiryCopy = {
   add: "Add to enquiry",
   remove: "Remove",
@@ -182,10 +197,8 @@ export const enquiryCopy = {
     n === 1 ? "1 product in your enquiry" : `${n} products in your enquiry`,
   continue: "Continue",
   continueSuffix: " to quote form",
-  clear: "Clear list",
   announceAdded: (name: string) => `${name} added to your enquiry.`,
   announceRemoved: (name: string) => `${name} removed from your enquiry.`,
-  announceCleared: "Enquiry list cleared.",
 };
 
 export const howToOrderCopy = {
@@ -242,14 +255,12 @@ export const quoteCopy = {
   products: {
     legend: "Products",
     hint: "Choose one or more products. For anything else, choose “Other product” and describe it in your message.",
-    product: "Product",
     quantity: "Quantity",
     unit: "Unit",
     placeholder: "Choose a product",
     other: "Other product (describe it in your message)",
     add: "Add another product",
     remove: (n: number) => `Remove product ${n}`,
-    removeShort: "Remove",
     rowLabel: (n: number) => `Product ${n}`,
     packing: "Preferred packing",
     packingHint: "Packing is arranged as per your requirement.",
@@ -259,6 +270,8 @@ export const quoteCopy = {
     destination: "Destination port or airport",
     destinationHint: "Where the goods should arrive.",
     location: "Country or city",
+    /** Filled in to start with; the buyer can change it. */
+    locationDefault: "United Arab Emirates",
     requiredDate: "Required date",
   },
   details: {
@@ -277,6 +290,21 @@ export const quoteCopy = {
   },
   errorSummary: (n: number) =>
     n === 1 ? "Please check 1 field above." : `Please check ${n} fields above.`,
+  errors: {
+    tooLong: (max: number) =>
+      `Keep this to ${max.toLocaleString("en")} characters or fewer.`,
+    quantityWithoutProduct:
+      "Choose a product for this quantity, or remove the row.",
+    unknownProduct: "Choose a product from the list.",
+    unknownUnit: "Choose a unit from the list.",
+    productsOrMessage: "Choose at least one product, or write a message.",
+    destination: "Enter the destination port or airport.",
+    name: "Enter your name.",
+    email: "Enter an email address like name@company.com.",
+    phone: "Enter a phone number with the country code, like +971 50 123 4567.",
+    requiredDate: "Enter a valid date.",
+    describeOther: "Describe the other product in your message.",
+  },
   send: {
     whatsapp: "Send on WhatsApp",
     email: "Send by email",
@@ -301,6 +329,27 @@ export const quoteCopy = {
     body: "Prefer to talk? Call or message us, or write to us by email.",
     note: "Current prices and supply capacity are in our price & availability sheet. Ask us for the latest version.",
   },
+};
+
+/**
+ * Labels in the quote message that WhatsApp, email and "Copy message" share,
+ * and the email subject. lib/quote.ts adds the colons and line breaks.
+ */
+export const quoteMessageCopy = {
+  heading: `Quote request for ${site.name}`,
+  products: "Products",
+  otherProduct: "Other product (see message)",
+  packing: "Packing",
+  destination: "Destination",
+  location: "Country/city",
+  requiredDate: "Required by",
+  name: "Name",
+  company: "Company",
+  phone: "Phone",
+  email: "Email",
+  message: "Message",
+  subject: "Quote request",
+  moreProducts: (n: number) => `+${n} more`,
 };
 
 export const privacyCopy = {
