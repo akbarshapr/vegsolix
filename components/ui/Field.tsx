@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { common } from "@/content/pages";
+import { cn } from "@/lib/cn";
 
 export const controlClasses =
-  "block w-full rounded-control border border-border bg-surface px-4 py-3 text-base text-ink shadow-[inset_0_1px_2px_var(--brand-shadow)] transition-[border-color,box-shadow] duration-200 placeholder:text-muted/70 hover:border-primary/40 focus:border-primary focus:ring-4 focus:ring-primary/15 focus-visible:outline-none aria-[invalid=true]:border-error aria-[invalid=true]:focus:ring-error/15";
+  "block min-h-12 w-full rounded-control border border-border-strong bg-surface px-4 py-2.5 text-base text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-muted hover:border-heading focus:border-link focus:ring-4 focus:ring-link/15 focus-visible:outline-none aria-[invalid=true]:border-error aria-[invalid=true]:focus:ring-error/15";
 
 type FieldProps = {
   id: string;
@@ -9,6 +11,11 @@ type FieldProps = {
   required?: boolean;
   hint?: string;
   error?: string;
+  /** Hide the label visually (it stays available to screen readers). */
+  hideLabel?: boolean;
+  /** Show "(optional)" after the label of a field that isn't required. */
+  showOptional?: boolean;
+  className?: string;
   children: ReactNode;
 };
 
@@ -19,20 +26,29 @@ export function Field({
   required,
   hint,
   error,
+  hideLabel,
+  showOptional = true,
+  className,
   children,
 }: FieldProps) {
   return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block font-semibold text-ink">
+    <div className={className}>
+      <label
+        htmlFor={id}
+        className={cn(
+          "mb-1.5 block font-medium text-ink",
+          hideLabel && "sr-only",
+        )}
+      >
         {label}
         {required ? (
           <span className="text-error" aria-hidden="true">
             {" "}
             *
           </span>
-        ) : (
-          <span className="font-normal text-muted"> (optional)</span>
-        )}
+        ) : showOptional ? (
+          <span className="font-normal text-muted">{common.optional}</span>
+        ) : null}
       </label>
       {hint && (
         <p id={`${id}-hint`} className="mb-1.5 text-sm text-muted">
@@ -40,15 +56,22 @@ export function Field({
         </p>
       )}
       {children}
-      {error && (
-        <p
-          id={`${id}-error`}
-          className="mt-1.5 text-sm font-semibold text-error"
-        >
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
+  );
+}
+
+export function FieldError({
+  id,
+  children,
+}: {
+  id: string;
+  children: ReactNode;
+}) {
+  return (
+    <p id={id} className="mt-1.5 text-sm font-medium text-error">
+      {children}
+    </p>
   );
 }
 
@@ -59,7 +82,7 @@ export function fieldA11y(
     hint,
     error,
     required,
-  }: { hint?: string; error?: string; required?: boolean },
+  }: { hint?: boolean; error?: string; required?: boolean } = {},
 ) {
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`]
     .filter(Boolean)

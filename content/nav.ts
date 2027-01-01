@@ -1,11 +1,9 @@
 export type NavItem = { label: string; href: string };
 
 export const mainNav: NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
   { label: "Products", href: "/products" },
-  { label: "Export services", href: "/export-services" },
-  { label: "Contact", href: "/contact" },
+  { label: "About", href: "/about" },
+  { label: "How to order", href: "/how-to-order" },
 ];
 
 export const quoteCta: NavItem = {
@@ -13,4 +11,9 @@ export const quoteCta: NavItem = {
   href: "/request-a-quote",
 };
 
-export const footerNav: NavItem[] = [...mainNav, quoteCta];
+export const footerNav: NavItem[] = [
+  { label: "Home", href: "/" },
+  ...mainNav,
+  quoteCta,
+  { label: "Privacy", href: "/privacy" },
+];

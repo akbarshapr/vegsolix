@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vegsolix Exports website
 
-## Getting Started
+The marketing and enquiry site for VEGSOLIX EXPORTS LLP, an exporter of fresh vegetables and fruits from Kerala. It shows the 18-product catalogue from the company profile and collects quote requests by WhatsApp or email. There is no shop, cart, prices or backend.
 
-First, run the development server:
+[`PLAN.md`](PLAN.md) is the spec.
+
+## Stack
+
+Next.js 16 (App Router, static export to `out/`), React 19, TypeScript (strict), Tailwind CSS 4, Vitest and pnpm. Poppins is self-hosted through `next/font`, and `next build` downloads it once.
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev            # development server
+pnpm build          # static export to out/
+pnpm preview        # serve out/ locally (run build first)
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm format         # Prettier, also sorts Tailwind classes
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Site address
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The public address is read from one build-time setting:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+NEXT_PUBLIC_SITE_URL=https://www.example.com pnpm build
+```
 
-## Learn More
+It is used for canonical URLs, Open Graph tags, `sitemap.xml`, `robots.txt` and structured data. **While it is unset, every page is `noindex` and `robots.txt` disallows crawling**, so a preview deployment can't be indexed by mistake. Set it on the host for the production build only.
 
-To learn more about Next.js, take a look at the following resources:
+## Where things live
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Path                  | Contents                                                                                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content/site.ts`     | Company name, phone, WhatsApp, email, address and logo: the single source for contact details                                                 |
+| `content/products.ts` | The 18 products, categories and availability                                                                                                  |
+| `content/pages.ts`    | All page copy                                                                                                                                 |
+| `content/nav.ts`      | Header and footer links                                                                                                                       |
+| `lib/`                | Quote message, WhatsApp and email links, validation, months, search and SEO helpers, with tests beside them                                   |
+| `components/`         | `layout`, `ui`, `sections`, `forms` and `enquiry` (the enquiry list and bottom bar)                                                           |
+| `app/`                | Routes: `/`, `/products`, `/about`, `/how-to-order`, `/request-a-quote`, `/privacy`, the 404 page, and the sitemap, robots and manifest files |
+| `public/brand/`       | Logo, share image and app icons                                                                                                               |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Hosting
 
-## Deploy on Vercel
+`out/` is plain static files and can go on any static host. A static export can't set response headers itself, so add these on the host (for example Netlify `_headers`, Vercel `vercel.json` or Cloudflare Pages `_headers`):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+X-Frame-Options: DENY
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Add `Strict-Transport-Security: max-age=63072000; includeSubDomains` once the final domain serves HTTPS. The site loads no third-party scripts, fonts, trackers or cookies. The enquiry list is kept only in the visitor's browser (`localStorage`).
+
+## Before launch
+
+See the open questions in `PLAN.md` §3. The launch blockers are: confirm that the phone number is also the WhatsApp number, set the final domain, and confirm the address details.

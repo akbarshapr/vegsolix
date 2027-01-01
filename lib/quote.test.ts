@@ -1,110 +1,234 @@
 import { describe, expect, it } from "vitest";
 import {
-  emptyQuoteForm,
+  OTHER_PRODUCT,
+  formatDate,
   formatQuoteMessage,
+  hasErrors,
+  initialQuoteValues,
+  limits,
+  quoteSubject,
+  toQuoteRequest,
   validateQuote,
-  type QuoteFormValues,
 } from "@/lib/quote";
-import { sampleQuote } from "@/lib/test-fixtures";
+import { arabicText, minimalValues, sampleValues } from "@/lib/test-fixtures";
+
+const messageFor = (v: Parameters<typeof toQuoteRequest>[0]) =>
+  formatQuoteMessage(toQuoteRequest(v));
+
+describe("initialQuoteValues", () => {
+  it("defaults the country to the UAE and starts with one empty row", () => {
+    const v = initialQuoteValues();
+    expect(v.location).toBe("United Arab Emirates");
+    expect(v.lines).toEqual([{ product: "", quantity: "", unit: "kg" }]);
+  });
+
+  it("prefills known products once each and ignores unknown slugs", () => {
+    const v = initialQuoteValues(["shallots", "nope", "shallots", "coconut"]);
+    expect(v.lines.map((l) => l.product)).toEqual(["shallots", "coconut"]);
+  });
+});
 
 describe("formatQuoteMessage", () => {
-  it("lists required fields on separate lines", () => {
-    const msg = formatQuoteMessage(sampleQuote);
-    expect(msg.split("\n")).toEqual([
+  it("formats one product with only the required fields", () => {
+    expect(messageFor(minimalValues).split("\n")).toEqual([
       "Quote request for VEGSOLIX EXPORTS LLP",
       "",
-      "Company: Example Trading LLC",
-      "Contact person: A. Buyer",
-      "Email: buyer@example.com",
-      "Phone/WhatsApp: +971 50 000 0000",
-      "Country: United Arab Emirates",
-      "Product: Tapioca",
-      "Quantity: 500 kg",
-      "Destination port/city: Jebel Ali, Dubai",
+      "Products:",
+      "1. Coconut",
+      "",
+      "Destination: Dubai",
+      "",
+      "Name: A. Buyer",
     ]);
   });
 
-  it("omits empty and whitespace-only optional fields", () => {
-    const msg = formatQuoteMessage({
-      ...sampleQuote,
-      packingPreference: "  ",
-      requiredDate: "",
-      notes: undefined,
+  it("lists several products with quantities, and all filled fields", () => {
+    expect(messageFor(sampleValues).split("\n")).toEqual([
+      "Quote request for VEGSOLIX EXPORTS LLP",
+      "",
+      "Products:",
+      "1. Fresh Ginger – 500 kg",
+      "2. Shallots – 2 tonnes",
+      "",
+      "Packing: 10 kg cartons",
+      "Destination: Jebel Ali",
+      "Country/city: United Arab Emirates",
+      "Required by: 15 February 2027",
+      "",
+      "Name: A. Buyer",
+      "Company: Example Trading LLC",
+      "Phone: +971 50 000 0000",
+      "Email: buyer@example.com",
+      "",
+      "Message:",
+      "Please include grade details.",
+    ]);
+  });
+
+  it("leaves out empty and whitespace-only fields", () => {
+    const msg = messageFor({
+      ...minimalValues,
+      company: "   ",
+      packing: "",
+      message: "\n  ",
     });
-    expect(msg).not.toMatch(/Packing preference|Required date|Notes/);
+    expect(msg).not.toMatch(/Company|Packing|Message|Phone|Email|Required/);
     expect(msg.endsWith("\n")).toBe(false);
   });
 
-  it("includes optional fields and a notes block when given", () => {
-    const msg = formatQuoteMessage({
-      ...sampleQuote,
-      packingPreference: "10 kg cartons",
-      requiredDate: "2026-12-01",
-      notes: "Line one\nLine two",
+  it("uses the display name with the other name, and labels 'other'", () => {
+    const msg = messageFor({
+      ...minimalValues,
+      lines: [
+        { product: "ladies-finger", quantity: "", unit: "kg" },
+        { product: OTHER_PRODUCT, quantity: "1", unit: "containers" },
+      ],
+      message: "Also pineapples",
     });
-    expect(msg).toContain("Packing preference: 10 kg cartons");
-    expect(msg).toContain("Required date: 2026-12-01");
-    expect(msg.endsWith("\n\nNotes:\nLine one\nLine two")).toBe(true);
+    expect(msg).toContain("1. Ladies Finger (Okra)\n");
+    expect(msg).toContain("2. Other product (see message) – 1 containers\n");
   });
 
-  it("trims surrounding whitespace from values", () => {
+  it("keeps line breaks, special characters, emoji and Arabic intact", () => {
+    const text = `Line 1\r\nLine 2 & #3 + 50% 🍋\n${arabicText}`;
+    const msg = messageFor({ ...minimalValues, message: text });
     expect(
-      formatQuoteMessage({ ...sampleQuote, product: "  Ginger  " }),
-    ).toContain("Product: Ginger\n");
+      msg.endsWith(`Message:\nLine 1\nLine 2 & #3 + 50% 🍋\n${arabicText}`),
+    ).toBe(true);
+  });
+
+  it("skips rows without a product", () => {
+    const msg = messageFor({
+      ...minimalValues,
+      lines: [
+        ...minimalValues.lines,
+        { product: "", quantity: "", unit: "kg" },
+      ],
+    });
+    expect(msg).toContain("Products:\n1. Coconut\n\n");
+  });
+});
+
+describe("formatDate", () => {
+  it("writes dates out in full and leaves other text alone", () => {
+    expect(formatDate("2027-12-01")).toBe("1 December 2027");
+    expect(formatDate("2027-02-30")).toBe("2027-02-30");
+    expect(formatDate("next month")).toBe("next month");
+  });
+});
+
+describe("quoteSubject", () => {
+  it("names up to two products and the company", () => {
+    expect(quoteSubject(toQuoteRequest(sampleValues))).toBe(
+      "Quote request – Fresh Ginger, Shallots – Example Trading LLC",
+    );
+  });
+
+  it("counts extra products and falls back to the buyer's name", () => {
+    const subject = quoteSubject(
+      toQuoteRequest({
+        ...minimalValues,
+        lines: ["coconut", "shallots", "drumsticks"].map((product) => ({
+          product,
+          quantity: "",
+          unit: "kg" as const,
+        })),
+      }),
+    );
+    expect(subject).toBe(
+      "Quote request – Coconut, Shallots +1 more – A. Buyer",
+    );
   });
 });
 
 describe("validateQuote", () => {
-  const valid: QuoteFormValues = {
-    ...emptyQuoteForm,
-    ...sampleQuote,
-    product: "tapioca",
-  };
-
-  it("accepts a complete form", () => {
-    expect(validateQuote(valid)).toEqual({});
+  it("accepts a complete form and a minimal one", () => {
+    expect(validateQuote(sampleValues)).toEqual({});
+    expect(validateQuote(minimalValues)).toEqual({});
   });
 
-  it("flags every empty required field and no optional ones", () => {
-    expect(Object.keys(validateQuote(emptyQuoteForm)).sort()).toEqual(
-      [
-        "companyName",
-        "contactPerson",
-        "country",
-        "destination",
-        "email",
-        "phone",
-        "product",
-        "quantity",
-      ].sort(),
+  it("requires only the name, the destination and a product or message", () => {
+    const errors = validateQuote(initialQuoteValues());
+    expect(Object.keys(errors).sort()).toEqual(
+      ["destination", "name", "products"].sort(),
     );
+    expect(hasErrors(errors)).toBe(true);
+  });
+
+  it("accepts a message instead of a product", () => {
+    const errors = validateQuote({
+      ...initialQuoteValues(),
+      name: "A",
+      destination: "Sharjah",
+      message: "Do you have pineapples?",
+    });
+    expect(errors).toEqual({});
   });
 
   it("treats whitespace-only as empty", () => {
-    expect(validateQuote({ ...valid, companyName: "   " })).toHaveProperty(
-      "companyName",
+    expect(validateQuote({ ...minimalValues, name: "   " })).toHaveProperty(
+      "name",
     );
   });
 
-  it("rejects malformed email and phone", () => {
-    const errors = validateQuote({ ...valid, email: "buyer@", phone: "12ab" });
-    expect(errors).toHaveProperty("email");
-    expect(errors).toHaveProperty("phone");
+  it("asks for a description when 'other product' is chosen", () => {
+    const errors = validateQuote({
+      ...minimalValues,
+      lines: [{ product: OTHER_PRODUCT, quantity: "", unit: "kg" }],
+    });
+    expect(errors).toHaveProperty("message");
   });
 
-  it("accepts international phone formats", () => {
+  it("flags a quantity without a product, and unknown products", () => {
+    const errors = validateQuote({
+      ...minimalValues,
+      lines: [
+        { product: "coconut", quantity: "", unit: "kg" },
+        { product: "", quantity: "40", unit: "kg" },
+        { product: "pineapple", quantity: "", unit: "kg" },
+      ],
+    });
+    expect(Object.keys(errors.lines ?? {})).toEqual(["1", "2"]);
+  });
+
+  it("checks optional phone and email only when given", () => {
+    expect(validateQuote({ ...minimalValues, phone: "", email: "" })).toEqual(
+      {},
+    );
+    const errors = validateQuote({
+      ...minimalValues,
+      email: "buyer@",
+      phone: "12ab",
+    });
+    expect(errors).toHaveProperty("email");
+    expect(errors).toHaveProperty("phone");
     for (const phone of [
       "+971 50 123 4567",
       "+91-73567-23138",
       "(04) 123 4567",
     ]) {
-      expect(validateQuote({ ...valid, phone })).not.toHaveProperty("phone");
+      expect(validateQuote({ ...minimalValues, phone })).not.toHaveProperty(
+        "phone",
+      );
     }
   });
 
-  it("rejects an unknown quantity unit", () => {
-    expect(validateQuote({ ...valid, quantityUnit: "boxes" })).toHaveProperty(
-      "quantityUnit",
-    );
+  it("rejects text over the limits, including very long messages", () => {
+    const errors = validateQuote({
+      ...minimalValues,
+      message: "x".repeat(limits.message + 1),
+      name: "n".repeat(limits.name + 1),
+    });
+    expect(errors.message).toMatch(/1,000 characters/);
+    expect(errors).toHaveProperty("name");
+    expect(
+      validateQuote({ ...minimalValues, message: "x".repeat(limits.message) }),
+    ).toEqual({});
+  });
+
+  it("rejects an impossible date", () => {
+    expect(
+      validateQuote({ ...minimalValues, requiredDate: "2027-02-30" }),
+    ).toHaveProperty("requiredDate");
   });
 });

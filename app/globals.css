@@ -6,42 +6,57 @@
 }
 
 /*
- * Design tokens — the ONLY place brand values live.
- * Brand is not final (PLAN.md D1/D2): to change the palette, edit the
- * "Palette" block only. Components use the semantic utilities defined in
- * @theme below (bg-primary, text-heading, bg-surface…), never raw hex.
+ * Design tokens: the ONLY place brand values live. The palette comes from
+ * the company PDF. Components use the semantic utilities defined in
+ * @theme below (bg-primary, text-heading, bg-subtle…), never raw hex.
+ *
+ * Contrast on white (WCAG AA needs 4.5:1 for normal text):
+ *   navy 12.97, grey 5.83, blue-text 5.07, green-text 5.10 (all pass);
+ *   PDF blue 4.33 and PDF green 3.56 fail, so they are used only for
+ *   decoration (small accents, the month strip), never for text.
+ * Non-text contrast (WCAG 1.4.11 needs 3:1 for control boundaries):
+ *   line-strong 3.60 on white, 3.32 on pale blue, so form fields, filter
+ *   chips and outline buttons use it; the lighter `border` is only for
+ *   decorative hairlines between content.
  */
-
-/* Palette — Option A: Banana Leaf */
 :root {
-  --palette-1: #2f6b3a; /* leaf      */
-  --palette-2: #173b22; /* plantain  */
-  --palette-3: #8dbf4a; /* shoot     */
-  --palette-4: #f2b134; /* mango     */
-  --palette-5: #fafbf7; /* paper     */
-  --palette-6: #1c2420; /* ink       */
+  --palette-navy: #12315c;
+  --palette-blue: #2b7bd0;
+  --palette-green: #3f9a3a;
+  --palette-grey: #5b6675;
+  --palette-pale-blue: #f2f6fb;
+  --palette-pale-green: #eaf5e8;
   --palette-white: #ffffff;
+  /* Darker shades of the PDF blue and green for text and text backgrounds. */
+  --palette-blue-text: #2770bd;
+  --palette-green-text: #337d2f;
   --palette-error: #b42318;
+  --palette-line-strong: #7a889c;
 
-  /* Semantic roles — map palette to purpose */
-  --brand-primary: var(--palette-1);
-  --brand-primary-hover: color-mix(in oklab, var(--palette-1) 85%, black);
+  /* Semantic roles: map palette to purpose */
+  --brand-primary: var(--palette-navy);
+  --brand-primary-hover: color-mix(in oklab, var(--palette-navy) 82%, black);
   --brand-on-primary: var(--palette-white);
-  --brand-deep: var(--palette-2);
-  --brand-on-deep: var(--palette-5);
-  --brand-highlight: var(--palette-3);
-  --brand-accent: var(--palette-4);
-  --brand-on-accent: var(--palette-6);
-  --brand-bg: var(--palette-5);
+  --brand-deep: var(--palette-navy);
+  --brand-on-deep: var(--palette-white);
+  --brand-link: var(--palette-blue-text);
+  --brand-positive: var(--palette-green-text);
+  --brand-rule-blue: var(--palette-blue);
+  --brand-rule-green: var(--palette-green);
+  --brand-rule-green-soft: color-mix(in oklab, var(--palette-green) 35%, white);
+  --brand-bg: var(--palette-white);
   --brand-surface: var(--palette-white);
-  --brand-subtle: color-mix(in oklab, var(--palette-1) 7%, var(--palette-5));
-  --brand-ink: var(--palette-6);
-  --brand-muted: color-mix(in oklab, var(--palette-6) 72%, var(--palette-5));
-  --brand-heading: var(--palette-2);
-  --brand-border: color-mix(in oklab, var(--palette-6) 11%, var(--palette-5));
-  --brand-focus: var(--palette-1);
+  --brand-subtle: var(--palette-pale-blue);
+  --brand-subtle-green: var(--palette-pale-green);
+  --brand-ink: var(--palette-navy);
+  --brand-muted: var(--palette-grey);
+  --brand-heading: var(--palette-navy);
+  --brand-border: color-mix(in oklab, var(--palette-navy) 12%, white);
+  --brand-border-strong: var(--palette-line-strong);
+  --brand-selection: var(--palette-pale-green);
+  --brand-focus: var(--palette-blue-text);
   --brand-error: var(--palette-error);
-  --brand-shadow: color-mix(in oklab, var(--palette-2) 22%, transparent);
+  --brand-shadow: color-mix(in oklab, var(--palette-navy) 14%, transparent);
 }
 
 @theme inline {
@@ -51,69 +66,49 @@
   --color-on-primary: var(--brand-on-primary);
   --color-deep: var(--brand-deep);
   --color-on-deep: var(--brand-on-deep);
-  --color-highlight: var(--brand-highlight);
-  --color-accent: var(--brand-accent);
-  --color-on-accent: var(--brand-on-accent);
+  --color-link: var(--brand-link);
+  --color-positive: var(--brand-positive);
+  --color-rule-blue: var(--brand-rule-blue);
+  --color-rule-green: var(--brand-rule-green);
+  --color-rule-green-soft: var(--brand-rule-green-soft);
   --color-bg: var(--brand-bg);
   --color-surface: var(--brand-surface);
   --color-subtle: var(--brand-subtle);
+  --color-subtle-green: var(--brand-subtle-green);
   --color-ink: var(--brand-ink);
   --color-muted: var(--brand-muted);
   --color-heading: var(--brand-heading);
   --color-border: var(--brand-border);
+  --color-border-strong: var(--brand-border-strong);
   --color-focus: var(--brand-focus);
   --color-error: var(--brand-error);
 
-  /* Typography — Pairing 1 (Archivo + Source Sans 3), loaded in app/layout.tsx */
-  --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Typography: Poppins (the PDF's typeface), loaded in app/layout.tsx */
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
   /* Shape */
-  --radius-card: 1.25rem;
-  --radius-panel: 2rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
   --radius-control: 0.75rem;
   --radius-pill: 9999px;
 
-  /* Elevation — tinted with the brand, not grey */
+  /* Elevation */
   --shadow-soft:
-    0 1px 2px var(--brand-shadow), 0 8px 24px -12px var(--brand-shadow);
-  --shadow-lift:
-    0 2px 4px var(--brand-shadow), 0 24px 48px -20px var(--brand-shadow);
+    0 1px 2px var(--brand-shadow), 0 6px 16px -10px var(--brand-shadow);
 
   /* Layout */
-  --container-site: 78rem;
-
-  /* Motion */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-route: route-dash 2.4s var(--ease-out-expo) 0.3s both;
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-fade-up: fade-up 0.8s var(--ease-out-expo) both;
-
-  @keyframes route-dash {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
+  --container-site: 76rem;
 }
 
-/* Dark sections (hero/CTA/footer): switch focus ring to the accent for contrast. */
+/* Dark (navy) sections: a white focus ring stays visible. */
 .surface-deep {
-  --brand-focus: var(--brand-accent);
+  --brand-focus: var(--palette-white);
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 7rem; /* keep anchored content clear of the floating header */
+    scroll-padding-top: 6rem; /* keep anchored content clear of the sticky header */
   }
 
   body {
@@ -121,38 +116,38 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
 
   h1,
   h2,
-  h3,
-  h4 {
+  h3 {
     font-family: var(--font-heading);
     color: var(--color-heading);
+    letter-spacing: -0.01em;
     text-wrap: balance;
-    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: var(--brand-selection);
+    color: var(--color-heading);
   }
 
   p {
     text-wrap: pretty;
   }
 
-  ::selection {
-    background-color: var(--brand-highlight);
-    color: var(--brand-deep);
-  }
-
   :focus-visible {
     outline: 3px solid var(--brand-focus);
-    outline-offset: 3px;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
     *,
     *::before,
     *::after {
@@ -160,173 +155,5 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
-  }
-}
-
-@layer components {
-  /* Soft gradient "mesh" for dark panels, built only from tokens. */
-  .bg-mesh {
-    background-color: var(--brand-deep);
-    background-image:
-      radial-gradient(
-        60% 70% at 85% 10%,
-        color-mix(in oklab, var(--brand-highlight) 32%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        50% 60% at 0% 100%,
-        color-mix(in oklab, var(--brand-primary) 70%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        40% 40% at 60% 90%,
-        color-mix(in oklab, var(--brand-accent) 14%, transparent),
-        transparent 70%
-      );
-  }
-
-  /* Light variant for inner-page headers. */
-  .bg-mesh-light {
-    background-color: var(--brand-subtle);
-    background-image:
-      radial-gradient(
-        50% 80% at 100% 0%,
-        color-mix(in oklab, var(--brand-highlight) 22%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        40% 60% at 0% 100%,
-        color-mix(in oklab, var(--brand-accent) 10%, transparent),
-        transparent 70%
-      );
-  }
-
-  /* Film-grain texture overlay; add to an absolutely positioned child. */
-  .grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.07;
-    mix-blend-mode: overlay;
-    pointer-events: none;
-  }
-
-  /* Text link with an underline that draws in on hover. */
-  .link-draw {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 2px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.35s var(--ease-out-expo);
-  }
-  .link-draw:hover,
-  .link-draw[aria-current="page"] {
-    background-size: 100% 2px;
-  }
-}
-
-/*
- * Scroll-driven effects (progressive enhancement: browsers without
- * scroll timelines simply show the content, no JS involved).
- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Fade + rise as an element enters the viewport. */
-    .reveal {
-      animation: fade-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
-
-    /* Header gains a shadow once the page scrolls. */
-    .header-scroll {
-      animation: header-raise linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 120px;
-    }
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes header-raise {
-  to {
-    box-shadow: var(--shadow-lift);
-    background-color: color-mix(
-      in oklab,
-      var(--brand-surface) 88%,
-      transparent
-    );
-  }
-}
-
-/*
- * Page transitions — React <ViewTransition> + the View Transitions API.
- * Unsupported browsers navigate instantly, as before.
- */
-::view-transition {
-  pointer-events: none; /* clicks during a transition reach the live page */
-}
-
-::view-transition-old(.page-exit) {
-  animation: 160ms ease-in both vt-fade-out;
-}
-
-::view-transition-new(.page-enter) {
-  animation: 420ms var(--ease-out-expo) 100ms both vt-fade-in;
-}
-
-/* The header stays put while content changes underneath it. */
-::view-transition-group(site-header) {
-  animation: none;
-  z-index: 100;
-}
-::view-transition-old(site-header) {
-  display: none;
-}
-::view-transition-new(site-header) {
-  animation: none;
-}
-
-/* Product tabs: the active pill glides, the grid crossfades. */
-::view-transition-group(.tab-pill) {
-  animation-duration: 380ms;
-  animation-timing-function: var(--ease-out-expo);
-}
-::view-transition-old(.tab-swap) {
-  animation: 140ms ease-in both vt-fade-out;
-}
-::view-transition-new(.tab-swap) {
-  animation: 360ms var(--ease-out-expo) 80ms both vt-fade-in;
-}
-
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
-    filter: blur(2px);
-  }
-}
-
-@keyframes vt-fade-in {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateY(12px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
   }
 }

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { mailtoUrl, quoteMailtoUrl } from "@/lib/mailto";
-import { sampleQuote } from "@/lib/test-fixtures";
+import { formatQuoteMessage, toQuoteRequest } from "@/lib/quote";
+import { arabicText, sampleValues } from "@/lib/test-fixtures";
+
+const param = (url: string, name: string) => {
+  const match = new RegExp(`[?&]${name}=([^&]*)`).exec(url);
+  return match ? decodeURIComponent(match[1]) : null;
+};
 
 describe("mailtoUrl", () => {
   it("defaults to the business email with no params", () => {
@@ -19,28 +25,31 @@ describe("mailtoUrl", () => {
     );
   });
 
-  it("encodes & and ? so they cannot break the query string", () => {
-    expect(mailtoUrl({ subject: "A&B?", body: "x=1&y=2" })).toBe(
-      "mailto:vegsolixexports@gmail.com?subject=A%26B%3F&body=x%3D1%26y%3D2",
+  it("encodes &, ?, # and + so they cannot break the link", () => {
+    expect(mailtoUrl({ subject: "A&B?", body: "x=1&y=2 #3 +4" })).toBe(
+      "mailto:vegsolixexports@gmail.com?subject=A%26B%3F&body=x%3D1%26y%3D2%20%233%20%2B4",
     );
   });
 });
 
 describe("quoteMailtoUrl", () => {
-  it("builds subject from product and company", () => {
-    const url = quoteMailtoUrl(sampleQuote);
-    expect(url).toContain(
-      "subject=Quote%20request%20%E2%80%93%20Tapioca%20%E2%80%93%20Example%20Trading%20LLC",
-    );
-    expect(decodeURIComponent(url.split("body=")[1])).toContain(
-      "Product: Tapioca\r\n",
+  it("builds the subject from the products and company", () => {
+    expect(param(quoteMailtoUrl(sampleValues), "subject")).toBe(
+      "Quote request – Fresh Ginger, Shallots – Example Trading LLC",
     );
   });
 
-  it("leaves empty optional fields out of the body", () => {
-    const body = decodeURIComponent(
-      quoteMailtoUrl(sampleQuote).split("body=")[1],
+  it("uses the same message as WhatsApp, with CRLF line breaks", () => {
+    const body = param(quoteMailtoUrl(sampleValues), "body");
+    expect(body).toBe(
+      formatQuoteMessage(toQuoteRequest(sampleValues)).replace(/\n/g, "\r\n"),
     );
-    expect(body).not.toMatch(/Packing preference|Required date|Notes/);
+  });
+
+  it("round-trips Arabic and emoji", () => {
+    const values = { ...sampleValues, message: `${arabicText} 🍋 & #1` };
+    expect(param(quoteMailtoUrl(values), "body")).toContain(
+      `${arabicText} 🍋 & #1`,
+    );
   });
 });

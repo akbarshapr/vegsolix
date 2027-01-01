@@ -1,44 +1,95 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { CalendarDays } from "lucide-react";
+import { EnquiryButton } from "@/components/enquiry/EnquiryButton";
 import { Photo } from "@/components/ui/Photo";
+import { SeasonStrip } from "@/components/ui/SeasonStrip";
 import { productsCopy } from "@/content/pages";
-import { categoryLabels, type Product } from "@/content/products";
+import { productName, productNumber, type Product } from "@/content/products";
+import { availabilityText } from "@/lib/availability";
 
-/** Whole card is clickable via a stretched link; hover lifts the card and zooms the photo. */
-export function ProductCard({ product }: { product: Product }) {
+/**
+ * Catalogue card. Works without a photo; shows one only if the product has it.
+ * - "full" (Products page): catalogue number, description, then min. order,
+ *   packing and availability, with the month strip under the availability.
+ * - "compact" (home page): name, one availability line and the button.
+ */
+export function ProductCard({
+  product,
+  headingLevel = "h3",
+  variant = "full",
+}: {
+  product: Product;
+  headingLevel?: "h2" | "h3";
+  variant?: "full" | "compact";
+}) {
+  const Heading = headingLevel;
+  const name = productName(product);
+  const { card } = productsCopy;
+  const availability = availabilityText(product.availability);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-all duration-500 ease-out-expo hover:-translate-y-1 hover:border-primary/25 hover:shadow-lift">
-      <div className="relative overflow-hidden">
-        <div className="transition-transform duration-700 ease-out-expo group-hover:scale-105">
-          <Photo
-            src={product.image}
-            alt={product.imageAlt}
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-            fallbackIcon={product.category}
-            className="aspect-[4/3]"
-          />
-        </div>
-        <span className="absolute top-3 left-3 rounded-pill bg-surface/85 px-2.5 py-1 text-xs font-semibold text-primary backdrop-blur">
-          {categoryLabels[product.category].replace(/s$/, "")}
-        </span>
+    <article className="flex h-full flex-col rounded-card border border-border bg-surface p-5 sm:p-6">
+      {product.image && (
+        <Photo
+          src={product.image.src}
+          alt={product.image.alt}
+          sizes="(min-width: 1280px) 25rem, (min-width: 768px) 50vw, 100vw"
+          className="mb-5 aspect-[4/3] rounded-control"
+        />
+      )}
+
+      {variant === "full" ? (
+        <>
+          <div className="flex items-start justify-between gap-4">
+            <Heading className="text-lg leading-snug font-medium">
+              {name}
+            </Heading>
+            {/* Catalogue number from the PDF; decorative, so hidden from screen readers. */}
+            <span
+              aria-hidden="true"
+              className="pt-0.5 text-sm text-muted tabular-nums"
+            >
+              {productNumber(product)}
+            </span>
+          </div>
+          <p className="mt-2 text-[0.9375rem] text-muted">
+            {product.description}
+          </p>
+          <div className="mt-5 border-y border-border text-sm">
+            <dl className="divide-y divide-border">
+              <div className="flex justify-between gap-4 py-2.5">
+                <dt className="text-muted">{card.minOrder}</dt>
+                <dd className="text-right text-ink">{product.minOrder}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-2.5">
+                <dt className="text-muted">{card.packing}</dt>
+                <dd className="text-right text-ink">{product.packing}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-2.5">
+                <dt className="text-muted">{card.availability}</dt>
+                <dd className="text-right text-ink">{availability}</dd>
+              </div>
+            </dl>
+            <SeasonStrip
+              availability={product.availability}
+              className="pt-1 pb-3.5"
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          <Heading className="text-lg leading-snug font-medium">{name}</Heading>
+          <p className="mt-2 flex items-center gap-2 text-sm text-muted">
+            <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
+            <span>
+              <span className="sr-only">{card.availability}: </span>
+              {availability}
+            </span>
+          </p>
+        </>
+      )}
+
+      <div className="mt-auto pt-6">
+        <EnquiryButton slug={product.slug} name={name} />
       </div>
-      <div className="flex flex-1 items-end justify-between gap-4 p-5">
-        <div>
-          <h3 className="text-xl font-bold">{product.name}</h3>
-          <p className="mt-1.5 text-muted">{product.short}</p>
-        </div>
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-pill border border-border text-primary transition-all duration-300 ease-out-expo group-hover:rotate-45 group-hover:border-primary group-hover:bg-primary group-hover:text-on-primary"
-        >
-          <ArrowUpRight className="size-5" />
-        </span>
-      </div>
-      <Link
-        href={`/request-a-quote?product=${product.slug}`}
-        className="absolute inset-0 rounded-card"
-        aria-label={`${productsCopy.enquire} about ${product.name}`}
-      />
     </article>
   );
 }

@@ -1,43 +1,47 @@
-import type { Metadata } from "next";
-import { Archivo, Source_Sans_3 } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Poppins } from "next/font/google";
+import { BottomBar } from "@/components/enquiry/BottomBar";
+import { ANNOUNCER_ID } from "@/components/enquiry/announce";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SkipLink } from "@/components/layout/SkipLink";
-import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
+import { site } from "@/content/site";
 import { baseMetadata } from "@/lib/seo";
 import "./globals.css";
 
-// Typefaces — Pairing 1 (PLAN.md D2). Exposed as CSS variables and mapped to
-// `font-heading` / `font-sans` in globals.css, so swapping fonts is a change here only.
-const archivo = Archivo({
-  variable: "--font-archivo",
+// Poppins, the PDF's typeface. next/font downloads it at build time and
+// serves it from this site (no requests to Google from visitors).
+// Only the weights in use: 400 (text) and 500 (headings, labels, buttons).
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
-  axes: ["wdth"],
-  display: "swap",
-});
-
-const sourceSans = Source_Sans_3({
-  variable: "--font-source-sans",
-  subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
 export const metadata: Metadata = baseMetadata;
 
+export const viewport: Viewport = {
+  themeColor: site.themeColor,
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en-IN"
-      className={`${archivo.variable} ${sourceSans.variable} h-full`}
-    >
+    <html lang="en" className={`${poppins.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         <SkipLink />
         <Header />
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>
+        <BottomBar />
         <Footer />
-        <WhatsAppFab />
+        <p
+          id={ANNOUNCER_ID}
+          role="status"
+          aria-live="polite"
+          className="sr-only"
+        />
       </body>
     </html>
   );
