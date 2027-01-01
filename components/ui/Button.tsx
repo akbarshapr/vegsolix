@@ -1,27 +1,24 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { common } from "@/content/pages";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "accent" | "outline" | "outline-light" | "glass";
+type Variant = "primary" | "secondary" | "inverse" | "outline-light";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-primary text-on-primary shadow-soft hover:bg-primary-hover hover:shadow-lift",
-  accent:
-    "bg-accent text-on-accent shadow-soft hover:shadow-lift hover:brightness-105",
-  outline:
-    "border border-primary/30 bg-surface text-primary hover:border-primary hover:bg-subtle",
+  primary: "bg-primary text-on-primary hover:bg-primary-hover",
+  secondary:
+    "border border-border-strong bg-surface text-heading hover:border-heading",
+  inverse: "bg-surface text-primary hover:bg-subtle",
   "outline-light":
-    "border border-on-deep/30 text-on-deep hover:border-on-deep/70 hover:bg-on-deep/10",
-  glass:
-    "border border-on-deep/20 bg-on-deep/10 text-on-deep backdrop-blur-md hover:bg-on-deep/20",
+    "border border-on-deep/60 text-on-deep hover:border-on-deep hover:bg-on-deep/10",
 };
 
 const sizes: Record<Size, string> = {
-  md: "min-h-11 px-5 text-base",
-  lg: "min-h-13 px-7 text-lg",
+  md: "min-h-11 px-5 text-[0.9375rem]",
+  lg: "min-h-12 px-6 text-base",
 };
 
 export function buttonClasses({
@@ -30,24 +27,22 @@ export function buttonClasses({
   className,
 }: { variant?: Variant; size?: Size; className?: string } = {}) {
   return cn(
-    "group/btn inline-flex items-center justify-center gap-2 rounded-pill font-semibold transition-all duration-300 ease-out-expo active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60",
+    "group/button inline-flex items-center justify-center gap-2 rounded-pill text-center font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60",
     variants[variant],
     sizes[size],
     className,
   );
 }
 
-/** Trailing arrow that nudges right when its button is hovered. */
-function Arrow() {
-  return (
-    <ArrowRight
-      aria-hidden="true"
-      className="size-[1.1em] transition-transform duration-300 ease-out-expo group-hover/btn:translate-x-1"
-    />
-  );
-}
-
 type StyleProps = { variant?: Variant; size?: Size; arrow?: boolean };
+
+/** Nudges right on hover; the global reduced-motion rule turns this off. */
+const Arrow = () => (
+  <ArrowRight
+    aria-hidden="true"
+    className="size-[1.1em] shrink-0 transition-transform duration-150 group-hover/button:translate-x-0.5"
+  />
+);
 
 export function Button({
   variant,
@@ -70,21 +65,27 @@ export function Button({
   );
 }
 
-/** Internal routes use next/link; external, tel: and mailto: hrefs render a plain anchor. */
+/**
+ * Internal routes use next/link; external, tel: and mailto: hrefs render a
+ * plain anchor. `newTab` opens in a new tab with rel="noopener noreferrer"
+ * and tells screen reader users.
+ */
 export function ButtonLink({
   variant,
   size,
   arrow,
+  newTab,
   className,
   href,
   children,
   ...props
 }: Omit<ComponentProps<"a">, "href"> &
-  StyleProps & { href: string; children?: ReactNode }) {
+  StyleProps & { href: string; newTab?: boolean; children?: ReactNode }) {
   const classes = buttonClasses({ variant, size, className });
   const content = (
     <>
       {children}
+      {newTab && <span className="sr-only">{common.newTab}</span>}
       {arrow && <Arrow />}
     </>
   );
@@ -95,7 +96,12 @@ export function ButtonLink({
       </Link>
     );
   return (
-    <a href={href} className={classes} {...props}>
+    <a
+      href={href}
+      className={classes}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...props}
+    >
       {content}
     </a>
   );

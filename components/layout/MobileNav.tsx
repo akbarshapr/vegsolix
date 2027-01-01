@@ -1,14 +1,19 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { NavLink } from "@/components/layout/NavLink";
 import { mainNav, quoteCta } from "@/content/nav";
-import { cn } from "@/lib/cn";
+import { common } from "@/content/pages";
 
+/**
+ * Disclosure menu for small screens. Closes on Escape (focus returns to the
+ * button), on a click outside, and when a link is chosen.
+ */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -19,80 +24,57 @@ export function MobileNav() {
         buttonRef.current?.focus();
       }
     };
+    const onPointer = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
   }, [open]);
 
   return (
-    <div className="lg:hidden">
+    <div ref={rootRef} className="lg:hidden">
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen(!open)}
-        className="relative inline-flex size-12 items-center justify-center rounded-pill text-heading transition-colors hover:bg-subtle"
+        className="inline-flex size-12 items-center justify-center rounded-pill text-heading hover:bg-subtle"
       >
-        <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-        {/* Two bars that morph into an X */}
-        <span aria-hidden="true" className="relative block h-3 w-5">
-          <span
-            className={cn(
-              "absolute left-0 h-0.5 w-5 rounded-pill bg-current transition-all duration-300 ease-out-expo",
-              open ? "top-1.25 rotate-45" : "top-0",
-            )}
-          />
-          <span
-            className={cn(
-              "absolute left-0 h-0.5 w-5 rounded-pill bg-current transition-all duration-300 ease-out-expo",
-              open ? "top-1.25 -rotate-45" : "top-2.5",
-            )}
-          />
+        <span className="sr-only">
+          {open ? common.menuClose : common.menuOpen}
         </span>
+        {open ? (
+          <X aria-hidden="true" className="size-6" />
+        ) : (
+          <Menu aria-hidden="true" className="size-6" />
+        )}
       </button>
 
-      {/* grid-rows 0fr → 1fr animates height without measuring it */}
       <div
         id="mobile-nav"
-        inert={!open}
-        className={cn(
-          "absolute inset-x-0 top-full mt-2 grid transition-[grid-template-rows,opacity,translate] duration-400 ease-out-expo",
-          open
-            ? "grid-rows-[1fr] opacity-100"
-            : "pointer-events-none -translate-y-2 grid-rows-[0fr] opacity-0",
-        )}
+        hidden={!open}
+        className="absolute inset-x-0 top-full border-b border-border bg-surface shadow-soft"
       >
-        <nav
-          aria-label="Main"
-          className="overflow-hidden rounded-card border border-border bg-surface/95 shadow-lift backdrop-blur-xl"
-        >
-          <ul className="flex flex-col p-3">
-            {mainNav.map((item, i) => (
-              <li
-                key={item.href}
-                className={cn(
-                  "transition-all duration-500 ease-out-expo",
-                  open
-                    ? "translate-y-0 opacity-100"
-                    : "translate-y-2 opacity-0",
-                )}
-                style={{ transitionDelay: open ? `${60 + i * 35}ms` : "0ms" }}
-              >
+        <nav aria-label={common.mainNavLabel}>
+          <ul className="mx-auto flex max-w-site flex-col px-4 pt-2 pb-5 sm:px-6">
+            {mainNav.map((item) => (
+              <li key={item.href}>
                 <NavLink
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between rounded-control px-4 py-3.5 font-heading text-xl font-semibold text-heading hover:bg-subtle"
-                  activeClassName="bg-subtle text-primary"
+                  className="flex min-h-12 items-center border-b border-border text-lg font-medium text-muted hover:text-heading"
+                  activeClassName="text-heading"
                 >
                   {item.label}
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-5 text-primary/60"
-                  />
                 </NavLink>
               </li>
             ))}
-            <li className="mt-2">
+            <li className="mt-5">
               <NavLink
                 href={quoteCta.href}
                 onClick={() => setOpen(false)}

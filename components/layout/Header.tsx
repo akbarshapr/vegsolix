@@ -4,28 +4,23 @@ import { MobileNav } from "@/components/layout/MobileNav";
 import { NavLink } from "@/components/layout/NavLink";
 import { ButtonLink } from "@/components/ui/Button";
 import { mainNav, quoteCta } from "@/content/nav";
+import { common } from "@/content/pages";
 
-/**
- * Floating glass header. `site-header` keeps it still during page
- * transitions; `header-scroll` adds elevation as the page scrolls.
- */
+/** Sticky header: logo, three links and the one main action. */
 export function Header() {
   return (
-    <header
-      className="sticky top-0 z-40 px-3 pt-3 sm:px-4"
-      style={{ viewTransitionName: "site-header" }}
-    >
-      <Container className="header-scroll relative flex h-16 items-center justify-between gap-6 rounded-pill border border-border/80 bg-surface/75 pr-2 pl-5 backdrop-blur-xl sm:pr-2 sm:pl-6 lg:h-[4.5rem]">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface">
+      <Container className="relative flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
         <Logo />
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+        <nav aria-label={common.mainNavLabel} className="hidden lg:block">
+          <ul className="flex items-center gap-2">
             {mainNav.map((item) => (
               <li key={item.href}>
                 <NavLink
                   href={item.href}
-                  className="rounded-pill px-4 py-2 font-semibold text-ink/80 transition-colors duration-200 hover:bg-subtle hover:text-heading"
-                  activeClassName="bg-subtle text-primary"
+                  className="inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-medium text-muted transition-colors duration-150 hover:text-heading"
+                  activeClassName="text-heading underline decoration-rule-green decoration-2 underline-offset-[0.6rem]"
                 >
                   {item.label}
                 </NavLink>
@@ -34,12 +29,8 @@ export function Header() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1">
-          <ButtonLink
-            href={quoteCta.href}
-            arrow
-            className="hidden sm:inline-flex"
-          >
+        <div className="flex items-center gap-2">
+          <ButtonLink href={quoteCta.href} className="hidden sm:inline-flex">
             {quoteCta.label}
           </ButtonLink>
           <MobileNav />

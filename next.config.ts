@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   experimental: {
     agentFeedback: true,
+    agentUpgrade: "security",
   },
   // cacheComponents / partialPrefetching are omitted: they enable Partial
   // Prerendering, which Next.js rejects in export mode. Revisit if the site

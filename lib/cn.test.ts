@@ -12,9 +12,10 @@ describe("cn", () => {
 
   it("treats custom token radii as conflicting", () => {
     expect(cn("rounded-card", "rounded-control")).toBe("rounded-control");
+    expect(cn("rounded-panel", "rounded-pill")).toBe("rounded-pill");
   });
 
   it("keeps colour and font-size utilities separate", () => {
-    expect(cn("text-primary", "text-lg")).toBe("text-primary text-lg");
+    expect(cn("text-link", "text-lg")).toBe("text-link text-lg");
   });
 });

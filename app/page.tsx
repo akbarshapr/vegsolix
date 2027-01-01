@@ -1,69 +1,96 @@
 import { Container } from "@/components/layout/Container";
-import { PageTransition } from "@/components/layout/PageTransition";
-import { CtaBanner } from "@/components/sections/CtaBanner";
+import { CategoryCards } from "@/components/sections/CategoryCards";
+import { CtaPanel } from "@/components/sections/CtaPanel";
 import { Hero } from "@/components/sections/Hero";
-import { Intro } from "@/components/sections/Intro";
-import { ProcessSteps } from "@/components/sections/ProcessSteps";
-import { ProductGrid } from "@/components/sections/ProductGrid";
-import { ProductMarquee } from "@/components/sections/ProductMarquee";
-import { WhyUs } from "@/components/sections/WhyUs";
-import { ButtonLink } from "@/components/ui/Button";
+import { OrderSteps } from "@/components/sections/OrderSteps";
+import { ProductCard } from "@/components/sections/ProductCard";
+import { WhyBuyers } from "@/components/sections/WhyBuyers";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { TextLink } from "@/components/ui/TextLink";
 import { homeCopy } from "@/content/pages";
+import { featuredProducts } from "@/content/products";
 import { pageMetadata } from "@/lib/seo";
+import { jsonLdString, organizationJsonLd } from "@/lib/structured-data";
 
-export const metadata = pageMetadata({ path: "/" });
+export const metadata = pageMetadata({
+  description: homeCopy.seo.description,
+  path: "/",
+});
 
 export default function HomePage() {
   return (
-    <PageTransition>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd()) }}
+      />
       <Hero />
-      <Intro />
-      <ProductMarquee />
 
-      <section aria-labelledby="products-heading" className="py-20 sm:py-28">
+      <section aria-labelledby="categories-heading" className="py-16 sm:py-24">
         <Container>
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <SectionHeading
-              id="products-heading"
-              eyebrow={homeCopy.products.eyebrow}
-              title={homeCopy.products.title}
-            >
-              <p>{homeCopy.products.body}</p>
-            </SectionHeading>
-            <ButtonLink
-              href="/products"
-              variant="outline"
-              arrow
-              className="shrink-0 self-start md:self-auto"
-            >
-              {homeCopy.products.link}
-            </ButtonLink>
+          <SectionHeading
+            id="categories-heading"
+            eyebrow={homeCopy.categories.eyebrow}
+            title={homeCopy.categories.title}
+          >
+            <p>{homeCopy.categories.body}</p>
+          </SectionHeading>
+          <div className="mt-10 sm:mt-12">
+            <CategoryCards linkPrefix={homeCopy.categories.linkPrefix} />
           </div>
-          <ProductGrid limit={4} className="mt-10" />
         </Container>
       </section>
 
-      <section aria-labelledby="process-heading" className="px-3 sm:px-4">
-        <div className="bg-mesh-light rounded-panel py-20 sm:py-28">
-          <Container>
-            <SectionHeading
-              id="process-heading"
-              eyebrow={homeCopy.process.eyebrow}
-              title={homeCopy.process.title}
-            />
-            <ProcessSteps className="mt-12" />
-          </Container>
-        </div>
-      </section>
-
-      <section aria-labelledby="why-heading" className="pt-20 sm:pt-28">
+      <section aria-labelledby="featured-heading" className="pb-16 sm:pb-24">
         <Container>
-          <WhyUs />
+          <SectionHeading
+            id="featured-heading"
+            eyebrow={homeCopy.featured.eyebrow}
+            title={homeCopy.featured.title}
+            action={
+              <TextLink href="/products">{homeCopy.featured.link}</TextLink>
+            }
+          >
+            <p>{homeCopy.featured.body}</p>
+          </SectionHeading>
+          <ul className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Phones show the first three; "View all products" sits above. */}
+            {featuredProducts.map((product, i) => (
+              <li
+                key={product.slug}
+                className={i >= 3 ? "max-sm:hidden" : undefined}
+              >
+                <ProductCard product={product} variant="compact" />
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
-      <CtaBanner />
-    </PageTransition>
+      <section
+        aria-labelledby="why-heading"
+        className="bg-subtle py-16 sm:py-24"
+      >
+        <Container>
+          <WhyBuyers />
+        </Container>
+      </section>
+
+      <section aria-labelledby="steps-heading" className="pt-16 sm:pt-24">
+        <Container>
+          <SectionHeading
+            id="steps-heading"
+            eyebrow={homeCopy.steps.eyebrow}
+            title={homeCopy.steps.title}
+            action={
+              <TextLink href="/how-to-order">{homeCopy.steps.link}</TextLink>
+            }
+          />
+          <OrderSteps variant="brief" className="mt-10 sm:mt-12" />
+        </Container>
+      </section>
+
+      <CtaPanel />
+    </>
   );
 }

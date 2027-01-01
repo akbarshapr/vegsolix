@@ -1,9 +1,8 @@
-import { PageTransition } from "@/components/layout/PageTransition";
 import { Suspense } from "react";
-import { Container } from "@/components/layout/Container";
-import { ContactList } from "@/components/layout/ContactList";
 import { QuoteForm } from "@/components/forms/QuoteForm";
 import { QuoteFormWithParams } from "@/components/forms/QuoteFormWithParams";
+import { Container } from "@/components/layout/Container";
+import { ContactList } from "@/components/layout/ContactList";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { quoteCopy } from "@/content/pages";
 import { site } from "@/content/site";
@@ -11,48 +10,44 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: quoteCopy.title,
-  description: quoteCopy.intro,
+  description: quoteCopy.seo.description,
   path: "/request-a-quote",
 });
 
+/** The quote form plus direct phone, WhatsApp and email links and the address. */
 export default function RequestQuotePage() {
   return (
-    <PageTransition>
+    <>
       <PageHeader title={quoteCopy.title}>
         <p>{quoteCopy.intro}</p>
       </PageHeader>
 
-      <Container className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[2fr_1fr]">
-        <section
-          aria-label="Quote request form"
-          className="rounded-panel border border-border bg-surface p-6 shadow-soft sm:p-10"
-        >
-          {/* Static HTML ships the unfilled form; the browser swaps in the ?product= prefill. */}
+      <Container className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
+        <div>
+          {/* The static HTML ships the empty form; the browser fills in the enquiry list. */}
           <Suspense fallback={<QuoteForm />}>
             <QuoteFormWithParams />
           </Suspense>
-        </section>
+        </div>
 
         <aside
-          aria-labelledby="aside-heading"
-          className="bg-mesh-light h-fit rounded-panel border border-border p-7 lg:sticky lg:top-28"
+          aria-labelledby="direct-heading"
+          className="h-fit rounded-panel bg-subtle p-6 sm:p-8 lg:sticky lg:top-24"
         >
-          <h2 id="aside-heading" className="text-xl font-bold">
-            {quoteCopy.asideTitle}
+          <h2
+            id="direct-heading"
+            className="text-xl font-medium tracking-tight"
+          >
+            {quoteCopy.aside.title}
           </h2>
-          <ContactList className="mt-4" />
-          <dl className="mt-6 space-y-3 border-t border-border pt-6 text-sm">
-            <div>
-              <dt className="font-semibold">Pricing</dt>
-              <dd className="text-muted">{site.pricingNote}</dd>
-            </div>
-            <div>
-              <dt className="font-semibold">Packing</dt>
-              <dd className="text-muted">{site.packingNote}</dd>
-            </div>
-          </dl>
+          <p className="mt-3 text-muted">{quoteCopy.aside.body}</p>
+          <p className="mt-5 text-ink">{site.name}</p>
+          <ContactList showMapLink className="mt-1 text-ink" />
+          <p className="mt-5 border-t border-border pt-5 text-sm text-muted">
+            {quoteCopy.aside.note}
+          </p>
         </aside>
       </Container>
-    </PageTransition>
+    </>
   );
 }

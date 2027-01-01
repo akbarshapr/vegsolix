@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# md
+CLAUDE.md
+CONTENT-GUIDE.md
+
+# source documents from the owner (never published)
+/docs/*.pdf

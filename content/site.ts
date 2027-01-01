@@ -1,65 +1,84 @@
 /**
- * Business facts for VEGSOLIX EXPORTS LLP.
- * Single source of truth — components must read from here, never hard-code.
- * Content rules (PLAN.md §1): do not add certifications, capacities, prices,
- * transit times, clients or statistics unless the owner has confirmed them.
+ * Business facts for VEGSOLIX EXPORTS LLP. This is the single source of
+ * truth: every component, link and structured-data block reads from here.
+ *
+ * Source: the company profile & catalogue PDF (Edition 2026), kept locally at
+ * docs/vegsolix-company-profile.pdf. Do not add certifications, capacities,
+ * prices, transit times, clients or statistics that the owner has not
+ * confirmed.
  */
+
+/** Written once, exactly as buyers should see it. Every link is built from it. */
+const PHONE_DISPLAY = "+91 73567 23138";
+const phoneDigits = PHONE_DISPLAY.replace(/\D/g, "");
+
+/**
+ * The public site address comes from one setting, NEXT_PUBLIC_SITE_URL
+ * (for example https://www.example.com), set on the host at build time.
+ * Without it the build still works, but every page is marked noindex so a
+ * preview can never be indexed under the wrong address.
+ * TODO(owner): choose the final domain and set NEXT_PUBLIC_SITE_URL.
+ */
+const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+
+function normaliseUrl(value: string): string {
+  const url = new URL(value);
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new Error(`NEXT_PUBLIC_SITE_URL must be an http(s) URL: ${value}`);
+  }
+  return url.origin;
+}
+
 export const site = {
   name: "VEGSOLIX EXPORTS LLP",
   shortName: "Vegsolix Exports",
-  // TODO(owner): replace with logo files (D3).
-  wordmark: { primary: "VEGSOLIX", secondary: "EXPORTS" },
-  // TODO(owner): replace with the production domain once confirmed (D6).
-  url: "https://vegsolix-exports.vercel.app",
-  locale: "en",
-  headline: {
-    line1: "Fresh Kerala Produce.",
-    line2: "Connecting Markets Worldwide.",
-  },
+  tagline: "Fresh from South India",
   description:
-    "VEGSOLIX EXPORTS LLP exports fresh vegetables and fruits from Kerala, India, to importers and wholesalers in the UAE and other international markets.",
-  pricingNote: "Quotations on request",
-  packingNote: "To be agreed with the buyer",
+    "Vegsolix Exports LLP is a Kerala-based exporter of fresh vegetables, fruits and agricultural produce from South India, for importers, wholesalers and distributors in the UAE and other international markets.",
+  /** The PDF dates the vegetable wholesale business, not exporting and not the LLP. */
+  wholesaleSince: 2004,
+
+  url: configuredUrl ? normaliseUrl(configuredUrl) : "http://localhost:3000",
+  /** False until NEXT_PUBLIC_SITE_URL is set: pages are then noindex. */
+  indexable: Boolean(configuredUrl),
+
   contact: {
-    phoneDisplay: "+91 73567 23138",
-    phoneE164: "+917356723138",
-    whatsappNumber: "917356723138",
-    // TODO(owner): switch to a domain email once available (D7).
+    phoneDisplay: PHONE_DISPLAY,
+    phoneE164: `+${phoneDigits}`,
+    phoneHref: `tel:+${phoneDigits}`,
+    // TODO(owner): launch blocker. Confirm that this number also takes WhatsApp messages.
+    whatsappNumber: phoneDigits,
     email: "vegsolixexports@gmail.com",
   },
+
+  /**
+   * Address exactly as the PDF gives it. No PIN code until the owner confirms it.
+   * TODO(owner): the previous site used "8/314A, Thalayolaparambu, Vaikom,
+   * Kottayam, Kerala – 686605". Confirm whether the building number,
+   * "Vaikom" and the PIN code should be added, and the spelling of "Cylon Kavala".
+   */
   address: {
-    streetAddress: "8/314A, Thalayolaparambu",
-    locality: "Vaikom",
-    district: "Kottayam",
+    lines: ["Cylon Kavala", "Thalayolaparambu", "Kottayam", "Kerala", "India"],
+    streetAddress: "Cylon Kavala, Thalayolaparambu",
+    locality: "Kottayam",
     region: "Kerala",
-    postalCode: "686605",
     country: "India",
     countryCode: "IN",
   },
-  // Photos under /public. Placeholders render until the files exist.
-  // TODO(owner): supply real farm / sorting / packing photos (D5).
-  photos: {
-    hero: {
-      src: "/images/hero.webp",
-      alt: "Fresh vegetables and fruits from Kerala",
-    },
-    about: {
-      src: "/images/about.webp",
-      alt: "Produce being sorted for export in Kerala",
-    },
-  },
-  // TODO(owner): add only if confirmed (D8). Leave empty to show nothing.
-  certifications: [] as string[],
-  social: {
-    // TODO(owner): LinkedIn company page URL.
-    linkedin: "",
+
+  /** Navy from the PDF, for the browser toolbar and the web manifest. Keep in step with --palette-navy. */
+  themeColor: "#12315c",
+
+  logo: {
+    // Taken unchanged from the PDF. TODO(owner): replace with the original logo file (SVG) when available.
+    src: "/brand/logo.png",
+    width: 480,
+    height: 273,
   },
 } as const;
 
-export const fullAddress = [
-  site.address.streetAddress,
-  site.address.locality,
-  site.address.district,
-  `${site.address.region} – ${site.address.postalCode}`,
-  site.address.country,
-].join(", ");
+export const fullAddress = site.address.lines.join(", ");
+
+export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  fullAddress,
+)}`;

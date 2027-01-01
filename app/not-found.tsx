@@ -1,42 +1,35 @@
-import { PageTransition } from "@/components/layout/PageTransition";
+import type { Metadata } from "next";
 import { Container } from "@/components/layout/Container";
 import { ButtonLink } from "@/components/ui/Button";
+import { Eyebrow } from "@/components/ui/SectionHeading";
 import { quoteCta } from "@/content/nav";
 import { notFoundCopy } from "@/content/pages";
-import { site } from "@/content/site";
-import { pageMetadata } from "@/lib/seo";
-import { whatsappUrl } from "@/lib/whatsapp";
 
-export const metadata = {
-  ...pageMetadata({ title: notFoundCopy.title, path: "/404" }),
-  robots: { index: false },
+// Next.js adds <meta name="robots" content="noindex"> to the 404 page itself.
+export const metadata: Metadata = {
+  title: notFoundCopy.title,
+  description: notFoundCopy.description,
 };
 
 export default function NotFound() {
   return (
-    <PageTransition>
-      <Container className="py-24 sm:py-32">
-        <p className="font-heading text-lg font-bold text-primary">404</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">
-          {notFoundCopy.title}
-        </h1>
-        <p className="mt-4 max-w-xl text-lg text-muted">{notFoundCopy.body}</p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href="/">Go to the home page</ButtonLink>
-          <ButtonLink href={quoteCta.href} variant="outline">
-            {quoteCta.label}
-          </ButtonLink>
-          <ButtonLink
-            href={whatsappUrl()}
-            variant="outline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Chat on WhatsApp ({site.contact.phoneDisplay})
-            <span className="sr-only"> (opens in a new tab)</span>
-          </ButtonLink>
-        </div>
-      </Container>
-    </PageTransition>
+    <Container className="py-24 sm:py-32">
+      <Eyebrow>{notFoundCopy.code}</Eyebrow>
+      <h1 className="mt-5 text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
+        {notFoundCopy.title}
+      </h1>
+      <p className="mt-5 max-w-xl text-lg text-muted">{notFoundCopy.body}</p>
+      <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+        <ButtonLink href="/products" arrow>
+          {notFoundCopy.products}
+        </ButtonLink>
+        <ButtonLink href={quoteCta.href} variant="secondary">
+          {quoteCta.label}
+        </ButtonLink>
+        <ButtonLink href="/" variant="secondary">
+          {notFoundCopy.home}
+        </ButtonLink>
+      </div>
+    </Container>
   );
 }

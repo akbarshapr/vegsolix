@@ -1,90 +1,73 @@
-import { PageTransition } from "@/components/layout/PageTransition";
 import { Container } from "@/components/layout/Container";
-import { CtaBanner } from "@/components/sections/CtaBanner";
+import { CategoryCards } from "@/components/sections/CategoryCards";
+import { CtaPanel } from "@/components/sections/CtaPanel";
 import { PageHeader } from "@/components/sections/PageHeader";
-import { Photo } from "@/components/ui/Photo";
-import { aboutCopy } from "@/content/pages";
-import { site } from "@/content/site";
+import { TrustPoints } from "@/components/sections/TrustPoints";
+import { WhyBuyers } from "@/components/sections/WhyBuyers";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { TextLink } from "@/components/ui/TextLink";
+import { aboutCopy, homeCopy } from "@/content/pages";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: aboutCopy.title,
-  description: aboutCopy.intro,
+  description: aboutCopy.seo.description,
   path: "/about",
 });
 
 export default function AboutPage() {
   return (
-    <PageTransition>
+    <>
       <PageHeader title={aboutCopy.title}>
         <p>{aboutCopy.intro}</p>
       </PageHeader>
 
-      <section aria-labelledby="background-heading" className="py-16 sm:py-20">
-        <Container className="grid items-center gap-10 md:grid-cols-2">
-          <div>
-            <h2
-              id="background-heading"
-              className="text-3xl font-bold tracking-tight"
-            >
-              {aboutCopy.background.title}
-            </h2>
-            <div className="mt-4 space-y-4 text-lg text-muted">
-              {aboutCopy.background.paragraphs.map((p) => (
+      <section aria-labelledby="who-heading" className="py-16 sm:py-24">
+        <Container>
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+            <SectionHeading id="who-heading" title={aboutCopy.who.title} />
+            <div className="max-w-3xl space-y-5 text-lg text-muted">
+              {aboutCopy.who.paragraphs.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>
           </div>
-          <Photo
-            src={site.photos.about.src}
-            alt={site.photos.about.alt}
-            sizes="(min-width: 768px) 50vw, 100vw"
-            className="reveal aspect-[4/3] rounded-panel"
+          <TrustPoints
+            label={aboutCopy.trustLabel}
+            className="mt-14 sm:mt-20"
           />
         </Container>
       </section>
 
       <section
-        aria-labelledby="sourcing-heading"
-        className="bg-mesh-light mx-3 rounded-panel py-16 sm:mx-4 sm:py-20"
+        aria-labelledby="why-heading"
+        className="bg-subtle py-16 sm:py-24"
       >
         <Container>
-          <h2
-            id="sourcing-heading"
-            className="text-3xl font-bold tracking-tight"
-          >
-            {aboutCopy.sourcing.title}
-          </h2>
-          <ul className="mt-8 grid gap-6 md:grid-cols-3">
-            {aboutCopy.sourcing.points.map((point) => (
-              <li
-                key={point.title}
-                className="reveal rounded-card border border-border bg-surface p-7 transition-all duration-500 ease-out-expo hover:-translate-y-1 hover:shadow-lift"
-              >
-                <h3 className="text-xl font-bold">{point.title}</h3>
-                <p className="mt-2 text-muted">{point.body}</p>
-              </li>
-            ))}
-          </ul>
+          <WhyBuyers />
         </Container>
       </section>
 
       <section
-        aria-labelledby="mission-heading"
-        className="reveal py-20 sm:py-28"
+        aria-labelledby="about-categories-heading"
+        className="pt-16 sm:pt-24"
       >
-        <Container className="max-w-3xl text-center">
-          <h2
-            id="mission-heading"
-            className="text-3xl font-bold tracking-tight"
-          >
-            {aboutCopy.mission.title}
-          </h2>
-          <p className="mt-4 text-xl text-muted">{aboutCopy.mission.body}</p>
+        <Container>
+          <SectionHeading
+            id="about-categories-heading"
+            eyebrow={aboutCopy.categories.eyebrow}
+            title={aboutCopy.categories.title}
+            action={
+              <TextLink href="/products">{aboutCopy.categories.link}</TextLink>
+            }
+          />
+          <div className="mt-10 sm:mt-12">
+            <CategoryCards linkPrefix={homeCopy.categories.linkPrefix} />
+          </div>
         </Container>
       </section>
 
-      <CtaBanner />
-    </PageTransition>
+      <CtaPanel />
+    </>
   );
 }
