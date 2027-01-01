@@ -42,12 +42,12 @@ export const whyBuyers = {
   title: "Why buyers work with us",
   points: [
     {
-      title: `Own farms & wholesale since ${site.wholesaleSince}`,
+      title: "Own farms and wholesale experience",
       // TODO(owner): the PDF says "the best price".
       body: "Direct control over quality and supply, so we can offer competitive prices.",
     },
     {
-      title: "Careful grading & packing",
+      title: "Careful grading and packing",
       body: "Produce is sorted and packed as per the buyer's requirement.",
     },
     {
@@ -72,14 +72,14 @@ export const orderSteps = [
   },
   {
     title: "Confirm specifications",
-    body: "Agree on grade, size, packing and shipment schedule; samples can be discussed.",
+    body: "Agree on grade, size, packing and shipment schedule. Samples can be discussed.",
   },
   {
-    title: "Order & packing",
+    title: "Order and packing",
     body: "Produce is sourced, graded and packed as per your requirement.",
   },
   {
-    title: "Dispatch & documents",
+    title: "Dispatch and documents",
     body: "We coordinate shipping and the documentation for your consignment.",
   },
 ];
@@ -87,7 +87,7 @@ export const orderSteps = [
 /** The catalogue's "Please note" box (PDF page 5). */
 export const catalogueNote = {
   title: "Please note",
-  body: "Packing is arranged as per the buyer's requirement for every product. Availability windows are indicative and depend on the season and crop. Current prices and supply capacity are provided in our price & availability sheet: contact us for the latest version.",
+  body: "Packing is arranged as per the buyer's requirement for every product. Availability windows are indicative and depend on the season and crop. Current prices and supply capacity are in our price & availability sheet. Contact us for the latest version.",
 };
 
 export const ctaCopy = {
@@ -100,7 +100,7 @@ export const homeCopy = {
   hero: {
     eyebrow: site.tagline,
     title: "Fresh vegetables and fruits from South India for UAE buyers",
-    lead: "Vegsolix Exports LLP is a Kerala-based exporter with its own farms. We buy directly from growers across South India and supply importers, wholesalers and distributors in the quantities and packing that suit their market.",
+    lead: "Vegsolix Exports LLP is a Kerala-based exporter with its own farms. We also buy directly from growers across South India. We supply importers, wholesalers and distributors in the quantities and packing that suit their market.",
   },
   trustLabel: "At a glance",
   categories: {
@@ -133,8 +133,8 @@ export const aboutCopy = {
     eyebrow: "About us",
     title: "Who we are",
     paragraphs: [
-      `Vegsolix Exports LLP is a Kerala-based exporter of fresh vegetables, fruits and agricultural produce. We grow part of our produce on our own farms around South India, and we have run a vegetable wholesale business since ${site.wholesaleSince}. That gives us more than two decades of experience in sourcing, grading and supplying fresh produce.`,
-      "Because we cultivate part of our produce ourselves and buy directly from growers across South India, we can offer importers, wholesalers and distributors competitive prices, with dependable quality and supply in the quantities and packing that suit their market.",
+      `Vegsolix Exports LLP is a Kerala-based exporter of fresh vegetables, fruits and agricultural produce. We grow part of our produce on our own farms around South India. We have run a vegetable wholesale business since ${site.wholesaleSince}. That gives us more than two decades of experience in sourcing, grading and supplying fresh produce.`,
+      "Because we grow part of our produce and buy directly from growers across South India, we can offer competitive prices. Importers, wholesalers and distributors get dependable quality and supply, in the quantities and packing that suit their market.",
     ],
   },
   trustLabel: "At a glance",
@@ -154,7 +154,8 @@ export const productsCopy = {
   intro:
     "Fresh vegetables, fruits and produce from South India. Add the products you need to your enquiry, then send one request for all of them.",
   searchLabel: "Search products",
-  searchHint: "You can also search other names, such as okra, amla or koorka.",
+  searchHint:
+    "You can also search by other names, such as okra, amla or koorka.",
   filterLabel: "Product group",
   allLabel: "All products",
   resultCount: (n: number) =>

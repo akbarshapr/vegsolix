@@ -34,7 +34,7 @@ export const site = {
   shortName: "Vegsolix Exports",
   tagline: "Fresh from South India",
   description:
-    "Vegsolix Exports LLP is a Kerala-based exporter of fresh vegetables, fruits and agricultural produce from South India, for importers, wholesalers and distributors in the UAE and other international markets.",
+    "Vegsolix Exports LLP is a Kerala-based exporter of fresh vegetables, fruits and agricultural produce from South India. We supply importers, wholesalers and distributors in the UAE and other international markets.",
   /** The PDF dates the vegetable wholesale business, not exporting and not the LLP. */
   wholesaleSince: 2004,
 

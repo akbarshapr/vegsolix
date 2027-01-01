@@ -74,7 +74,7 @@ export const products: Product[] = [
     searchTerms: ["bird eye chilli", "birds eye chili", "kanthari"],
     category: "chillies-roots",
     description:
-      "Small, fiery chillies with intense heat and sharp aroma; a favourite in Asian and Middle Eastern kitchens.",
+      "Small, fiery chillies with intense heat and a sharp aroma, a favourite in Asian and Middle Eastern kitchens.",
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
@@ -123,7 +123,7 @@ export const products: Product[] = [
     searchTerms: ["coleus"],
     category: "chillies-roots",
     description:
-      "Small tuber with an earthy, nutty flavour; a Kerala speciality.",
+      "Small tuber with an earthy, nutty flavour, a Kerala speciality.",
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "seasonal", window: { from: 11, to: 3 } },
@@ -225,7 +225,7 @@ export const products: Product[] = [
     searchTerms: ["gooseberry", "nellikka"],
     category: "fruits-more",
     description:
-      "Firm green gooseberries, known for high vitamin C; used fresh, in pickles and juices.",
+      "Firm green gooseberries with high vitamin C, used fresh and in pickles and juices.",
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "seasonal", window: { from: 11, to: 2 } },
@@ -269,7 +269,7 @@ export const products: Product[] = [
     name: "Seasonal Tropical Fruits",
     category: "fruits-more",
     description:
-      "Tropical fruits grown across South India, supplied in season; ask for what is available now.",
+      "Tropical fruits grown across South India, supplied in season. Ask us what is available now.",
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "ask" },
