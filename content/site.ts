@@ -32,7 +32,8 @@ function normaliseUrl(value: string): string {
 export const site = {
   name: "VEGSOLIX EXPORTS LLP",
   shortName: "Vegsolix Exports",
-  tagline: "Fresh from South India",
+  /** The hero's small caption: freshness and care in grading, without hype words. */
+  tagline: "Farm-fresh and carefully graded",
   description:
     "Vegsolix Exports LLP is a Kerala-based exporter of fresh vegetables, fruits and agricultural produce from South India. We supply importers, wholesalers and distributors in the UAE and other international markets.",
   /** The PDF dates the vegetable wholesale business, not exporting and not the LLP. */
@@ -52,15 +53,16 @@ export const site = {
   },
 
   /**
-   * Address exactly as the PDF gives it, written once: the footer, the quote
-   * page, the map link and the structured data are all built from these fields.
+   * Address, written once: the footer, the quote page, the map link and the
+   * structured data are all built from these fields. It starts at
+   * Thalayolaparambu (the owner asked to drop "Cylon Kavala", 2027-01-02).
    * No PIN code until the owner confirms it.
    * TODO(owner): the previous site used "8/314A, Thalayolaparambu, Vaikom,
    * Kottayam, Kerala – 686605". Confirm whether the building number,
-   * "Vaikom" and the PIN code should be added, and the spelling of "Cylon Kavala".
+   * "Vaikom" and the PIN code should be added.
    */
   address: {
-    streetAddress: "Cylon Kavala, Thalayolaparambu",
+    streetAddress: "Thalayolaparambu",
     locality: "Kottayam",
     region: "Kerala",
     country: "India",
@@ -80,11 +82,22 @@ export const site = {
     width: 320,
     height: 182,
   },
+
+  /**
+   * Just the "VS" mark, for the header: cropped (not redrawn) from the app
+   * icon, which comes from the same PDF logo. The footer and the structured
+   * data keep the full logo with "VEGSOLIX EXPORTS".
+   */
+  logoMark: {
+    src: "/brand/logo-mark.png",
+    width: 183,
+    height: 96,
+  },
 } as const;
 
 const { streetAddress, locality, region, country } = site.address;
 
-/** "Cylon Kavala, Thalayolaparambu, Kottayam, Kerala, India" */
+/** "Thalayolaparambu, Kottayam, Kerala, India" */
 export const fullAddress = [streetAddress, locality, region, country].join(
   ", ",
 );

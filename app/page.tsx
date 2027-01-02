@@ -26,22 +26,20 @@ export default function HomePage() {
       />
       <Hero />
 
-      <section aria-labelledby="categories-heading" className="py-16 sm:py-24">
+      <section aria-labelledby="categories-heading" className="pb-section">
         <Container>
           <SectionHeading
             id="categories-heading"
             eyebrow={homeCopy.categories.eyebrow}
             title={homeCopy.categories.title}
-          >
-            <p>{homeCopy.categories.body}</p>
-          </SectionHeading>
-          <div className="mt-10 sm:mt-12">
+          />
+          <div className="mt-stack">
             <CategoryCards linkPrefix={homeCopy.categories.linkPrefix} />
           </div>
         </Container>
       </section>
 
-      <section aria-labelledby="featured-heading" className="pb-16 sm:pb-24">
+      <section aria-labelledby="featured-heading" className="pb-section">
         <Container>
           <SectionHeading
             id="featured-heading"
@@ -50,10 +48,8 @@ export default function HomePage() {
             action={
               <TextLink href="/products">{homeCopy.featured.link}</TextLink>
             }
-          >
-            <p>{homeCopy.featured.body}</p>
-          </SectionHeading>
-          <ul className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
+          />
+          <ul className="mt-stack grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {/* Phones show the first three; "View all products" sits above. */}
             {featuredProducts.map((product, i) => (
               <li
@@ -67,16 +63,13 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section
-        aria-labelledby="why-heading"
-        className="bg-subtle py-16 sm:py-24"
-      >
+      <section aria-labelledby="why-heading" className="bg-subtle py-section">
         <Container>
           <WhyBuyers />
         </Container>
       </section>
 
-      <section aria-labelledby="steps-heading" className="pt-16 sm:pt-24">
+      <section aria-labelledby="steps-heading" className="pt-section">
         <Container>
           <SectionHeading
             id="steps-heading"
@@ -86,7 +79,7 @@ export default function HomePage() {
               <TextLink href="/how-to-order">{homeCopy.steps.link}</TextLink>
             }
           />
-          <OrderSteps variant="brief" className="mt-10 sm:mt-12" />
+          <OrderSteps variant="brief" className="mt-stack" />
         </Container>
       </section>
 

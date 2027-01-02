@@ -14,7 +14,7 @@ export function PageHeader({
 }) {
   return (
     <div className="border-b border-border">
-      <Container className="pt-5 pb-12 sm:pt-6 sm:pb-16">
+      <Container className="pt-5 pb-14 sm:pt-6 sm:pb-20">
         <nav aria-label={common.breadcrumbLabel}>
           <ol className="flex items-center gap-1.5 text-sm text-muted">
             <li>
@@ -33,12 +33,13 @@ export function PageHeader({
             </li>
           </ol>
         </nav>
-        <h1 className="mt-8 text-4xl leading-display font-medium tracking-tight sm:text-5xl">
-          {title}
-        </h1>
-        {children && (
-          <div className="mt-5 max-w-2xl text-lg text-muted">{children}</div>
-        )}
+        {/* Wide screens: title left, introduction right, spanning the page. */}
+        <div className="mt-8 sm:mt-10 lg:grid lg:grid-cols-2 lg:items-end lg:gap-16">
+          <h1 className="text-display font-medium">{title}</h1>
+          {children && (
+            <div className="mt-5 text-lead text-muted lg:mt-0">{children}</div>
+          )}
+        </div>
       </Container>
     </div>
   );

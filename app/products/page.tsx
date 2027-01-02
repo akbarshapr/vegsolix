@@ -38,7 +38,7 @@ export default function ProductsPage() {
 
       <Container className="pt-10 sm:pt-14">
         <ProductBrowser groups={groups} />
-        <NoteBox className="mt-16 sm:mt-20" />
+        <NoteBox className="mt-section" />
       </Container>
 
       <CtaPanel />

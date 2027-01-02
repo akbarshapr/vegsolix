@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { mailtoUrl, quoteMailtoUrl } from "@/lib/mailto";
+import {
+  gmailComposeUrl,
+  mailtoUrl,
+  quoteGmailUrl,
+  quoteMailtoUrl,
+} from "@/lib/mailto";
 import { formatQuoteMessage, toQuoteRequest } from "@/lib/quote";
 import { arabicText, sampleValues } from "@/lib/test-fixtures";
 
@@ -50,6 +55,31 @@ describe("quoteMailtoUrl", () => {
     const values = { ...sampleValues, message: `${arabicText} 🍋 & #1` };
     expect(param(quoteMailtoUrl(values), "body")).toContain(
       `${arabicText} 🍋 & #1`,
+    );
+  });
+});
+
+describe("gmailComposeUrl", () => {
+  it("opens Gmail's compose page addressed to the business", () => {
+    expect(gmailComposeUrl()).toBe(
+      "https://mail.google.com/mail/?view=cm&fs=1&to=vegsolixexports%40gmail.com",
+    );
+  });
+
+  it("puts the subject in su and encodes line breaks and symbols", () => {
+    expect(gmailComposeUrl({ subject: "A&B", body: "x #1\r\ny +2" })).toBe(
+      "https://mail.google.com/mail/?view=cm&fs=1&to=vegsolixexports%40gmail.com&su=A%26B&body=x%20%231%0Ay%20%2B2",
+    );
+  });
+});
+
+describe("quoteGmailUrl", () => {
+  it("carries the same subject and message as the email link", () => {
+    const gmail = quoteGmailUrl(sampleValues);
+    const mail = quoteMailtoUrl(sampleValues);
+    expect(param(gmail, "su")).toBe(param(mail, "subject"));
+    expect(param(gmail, "body")).toBe(
+      formatQuoteMessage(toQuoteRequest(sampleValues)),
     );
   });
 });

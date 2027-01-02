@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { ChevronRight, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
@@ -51,7 +51,7 @@ export function MobileNav() {
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen(!open)}
-        className="inline-flex size-12 items-center justify-center rounded-pill text-heading hover:bg-subtle"
+        className="inline-flex size-12 items-center justify-center rounded-pill border border-border text-heading hover:border-border-strong hover:bg-subtle"
       >
         <span className="sr-only">
           {open ? common.menuClose : common.menuOpen}
@@ -75,10 +75,14 @@ export function MobileNav() {
                 <NavLink
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center border-b border-border text-lg font-medium text-muted hover:text-heading"
-                  activeClassName="text-heading underline decoration-rule-green decoration-2 underline-offset-8"
+                  className="group/item flex min-h-14 items-center justify-between gap-4 border-b border-border text-lg font-medium text-heading hover:text-link"
+                  activeClassName="text-positive"
                 >
                   {item.label}
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-5 text-muted transition-transform duration-150 group-hover/item:translate-x-0.5"
+                  />
                 </NavLink>
               </li>
             ))}

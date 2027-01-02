@@ -41,7 +41,7 @@ export function Field({
         ) : null}
       </label>
       {hint && (
-        <p id={`${id}-hint`} className="mb-1.5 text-sm text-muted">
+        <p id={`${id}-hint`} className="mb-1.5 text-md text-muted">
           {hint}
         </p>
       )}
@@ -59,7 +59,7 @@ export function FieldError({
   children: ReactNode;
 }) {
   return (
-    <p id={id} className="mt-1.5 text-sm font-medium text-error">
+    <p id={id} className="mt-1.5 text-md font-medium text-error">
       {children}
     </p>
   );

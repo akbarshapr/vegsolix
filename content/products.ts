@@ -59,7 +59,9 @@ export type Product = {
   featured?: boolean;
   /**
    * Optional photo in /public, e.g. { src: "/images/products/fresh-ginger.webp", alt: "…" }.
-   * Use only the company's own photos. Cards work without one.
+   * Shown on the product cards; without one, a card shows a plain placeholder.
+   * Use the company's own photos: the ones set now are temporary stock
+   * placeholders (credits in docs/photo-credits.md).
    */
   image?: { src: string; alt: string };
 };
@@ -79,6 +81,11 @@ export const products: Product[] = [
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
     featured: true,
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/birds-eye-chillies.webp",
+      alt: "Red bird's eye chillies piled in a crate",
+    },
   },
   {
     slug: "green-chillies",
@@ -90,6 +97,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/green-chillies.webp",
+      alt: "A heap of long green chillies",
+    },
   },
   {
     slug: "fresh-ginger",
@@ -102,6 +114,11 @@ export const products: Product[] = [
     packing: BUYER_PACKING,
     availability: { kind: "year-round", peak: { from: 12, to: 3 } },
     featured: true,
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/fresh-ginger.webp",
+      alt: "A heap of fresh ginger roots",
+    },
   },
   {
     slug: "shallots",
@@ -115,6 +132,11 @@ export const products: Product[] = [
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
     featured: true,
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/shallots.webp",
+      alt: "A heap of small pink shallots",
+    },
   },
   {
     slug: "chinese-potato",
@@ -127,6 +149,7 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "seasonal", window: { from: 11, to: 3 } },
+    // TODO(owner): no photo yet (no free photo of koorka exists); add your own.
   },
   {
     slug: "drumsticks",
@@ -138,6 +161,11 @@ export const products: Product[] = [
     packing: BUYER_PACKING,
     availability: { kind: "year-round", peak: { from: 3, to: 6 } },
     featured: true,
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/drumsticks.webp",
+      alt: "Long green drumstick pods on a table",
+    },
   },
   {
     slug: "cluster-beans",
@@ -148,6 +176,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/cluster-beans.webp",
+      alt: "A pile of fresh cluster beans",
+    },
   },
   {
     slug: "bitter-gourd",
@@ -159,6 +192,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/bitter-gourd.webp",
+      alt: "Ridged green bitter gourds piled together",
+    },
   },
   {
     slug: "bottle-gourd",
@@ -171,6 +209,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/bottle-gourd.webp",
+      alt: "Pale green bottle gourds with water drops",
+    },
   },
   {
     slug: "chow-chow",
@@ -182,6 +225,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/chow-chow.webp",
+      alt: "A pile of light green chow chow (chayote)",
+    },
   },
   {
     slug: "kovakka",
@@ -194,6 +242,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/kovakka.webp",
+      alt: "Small striped kovakka (ivy gourd)",
+    },
   },
   {
     slug: "ladies-finger",
@@ -207,6 +260,11 @@ export const products: Product[] = [
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
     featured: true,
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/ladies-finger.webp",
+      alt: "Fresh green ladies finger (okra) pods",
+    },
   },
   {
     slug: "raw-green-mangoes",
@@ -217,6 +275,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "seasonal", window: { from: 2, to: 5 } },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/raw-green-mangoes.webp",
+      alt: "A heap of raw green mangoes",
+    },
   },
   {
     slug: "indian-gooseberries",
@@ -229,6 +292,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "seasonal", window: { from: 11, to: 2 } },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/indian-gooseberries.webp",
+      alt: "Indian gooseberries (amla) on a branch",
+    },
   },
   {
     slug: "coconut",
@@ -241,6 +309,11 @@ export const products: Product[] = [
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
     featured: true,
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/coconut.webp",
+      alt: "Mature coconuts in their husks",
+    },
   },
   {
     slug: "fresh-banana-leaves",
@@ -252,6 +325,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "year-round" },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/fresh-banana-leaves.webp",
+      alt: "Close-up of a fresh green banana leaf",
+    },
   },
   {
     // TODO(owner): the PDF calls this "Kerala" here but "South India" on page 2. Confirm the name.
@@ -263,6 +341,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "ask" },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/other-seasonal-kerala-vegetables.webp",
+      alt: "Assorted fresh vegetables on a market stall",
+    },
   },
   {
     slug: "seasonal-tropical-fruits",
@@ -273,6 +356,11 @@ export const products: Product[] = [
     minOrder: ON_REQUEST,
     packing: BUYER_PACKING,
     availability: { kind: "ask" },
+    // TODO(owner): stock placeholder; replace with your own photo.
+    image: {
+      src: "/images/products/seasonal-tropical-fruits.webp",
+      alt: "Pineapples, watermelons and other tropical fruits at a market",
+    },
   },
 ];
 

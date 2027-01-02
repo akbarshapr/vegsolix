@@ -117,11 +117,18 @@ function parseDate(value: string): { y: number; m: number; d: number } | null {
   return valid ? { y, m, d } : null;
 }
 
+/** The date in the buyer's own time zone as yyyy-mm-dd, like <input type="date">. */
+export function localDate(date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 /**
  * Only the name, the destination, and at least one product or a message
  * are required. Returns an empty object when the values are valid.
+ * With `today` (yyyy-mm-dd), a required date before it is an error.
  */
-export function validateQuote(v: QuoteFormValues): QuoteErrors {
+export function validateQuote(v: QuoteFormValues, today?: string): QuoteErrors {
   const errors: QuoteErrors = {};
   const lineErrors: Record<number, string> = {};
   const quantityErrors: Record<number, string> = {};
@@ -169,6 +176,9 @@ export function validateQuote(v: QuoteFormValues): QuoteErrors {
 
   if (v.requiredDate && !parseDate(v.requiredDate)) {
     errors.requiredDate = errorText.requiredDate;
+  } else if (v.requiredDate && today && v.requiredDate < today) {
+    // Both are yyyy-mm-dd, so comparing the text compares the dates.
+    errors.requiredDate = errorText.requiredDatePast;
   }
 
   if (chosen.some((line) => line.product === OTHER_PRODUCT) && !message) {

@@ -10,7 +10,7 @@ export function WhyBuyers() {
         eyebrow={whyBuyers.eyebrow}
         title={whyBuyers.title}
       />
-      <ul className="mt-10 grid gap-x-8 gap-y-8 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-stack grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-10">
         {whyBuyers.points.map((point) => (
           <li key={point.title} className="border-t border-border-strong pt-5">
             <h3 className="text-lg leading-snug font-medium">{point.title}</h3>

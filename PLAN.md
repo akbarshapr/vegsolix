@@ -13,7 +13,7 @@ Marketing and enquiry website for **VEGSOLIX EXPORTS LLP**, a Kerala-based expor
 ### Business facts (from the PDF; stored in `content/site.ts`, never hard-coded in components)
 - Name: VEGSOLIX EXPORTS LLP ("Vegsolix Exports")
 - Tagline: Fresh from South India
-- Address: Cylon Kavala, Thalayolaparambu, Kottayam, Kerala, India. Use the PDF spelling; the PIN code is omitted until the owner confirms it.
+- Address: Thalayolaparambu, Kottayam, Kerala, India. The PDF starts with "Cylon Kavala"; the owner asked to drop it (2027-01-02). The PIN code is omitted until the owner confirms it.
 - Phone: +91 73567 23138. WhatsApp is assumed to be the same number (launch blocker, §3).
 - Email: vegsolixexports@gmail.com
 - Background: own farms, and wholesale supply since 2004 (PDF).
@@ -37,7 +37,7 @@ Copy style: plain, specific, active voice, sentence case, no hype ("world-class"
 - Static export (`output: 'export'`, `images.unoptimized: true`). Photos are WebP, pre-optimised.
 - Poppins through `next/font/google`, weights 400 and 500 only (self-hosted at build). Lucide icons.
 - Vitest for the `lib/` logic.
-- No backend, database, CMS, trackers or cookies. The enquiry list lives in `localStorage`.
+- No backend, database, CMS, trackers or cookies. The enquiry list lives in `localStorage`; the quote form's draft lives in `sessionStorage` (one tab, gone when it closes).
 - Site URL from one setting, `NEXT_PUBLIC_SITE_URL`. While it is unset, pages are `noindex`.
 - Hosting: any static host. Security headers are set on the host (see `README.md`).
 
@@ -61,7 +61,7 @@ components/
   layout/    # Header, MobileNav, NavLink, Footer, ContactList, Logo, SkipLink, Container
   ui/        # Button, TextLink, Field, SectionHeading, SeasonStrip, Photo
   sections/  # Hero, PageHeader, TrustPoints, CategoryCards, ProductCard, ProductBrowser,
-             # WhyBuyers, OrderSteps, NoteBox, CtaPanel, Faq
+             # WhyBuyers, OrderSteps, NoteBox, CtaPanel, Faq, ContactCard
   forms/     # QuoteForm, QuoteFormWithParams
   enquiry/   # EnquiryButton, BottomBar, announce
 content/     # site.ts, products.ts, pages.ts, nav.ts
@@ -69,7 +69,7 @@ lib/         # quote, whatsapp, mailto, text, months, availability, product-sear
              # enquiry-list, seo, structured-data, cn (+ *.test.ts)
 public/
   brand/            # logo.png (from the PDF), og-image.png, icons
-  images/products/  # <slug>.webp, only the company's own photos
+  images/products/  # <slug>.webp; 17 temporary stock placeholders (docs/photo-credits.md)
 docs/               # the source PDF (gitignored, never published)
 ```
 
@@ -84,13 +84,13 @@ docs/               # the source PDF (gitignored, never published)
 |---|----------|-----------------|
 | Q1 | Is +91 73567 23138 also the WhatsApp number? **Launch blocker.** | Assumed yes |
 | Q2 | Is "3 kg minimum" for ginger and shallots correct? | "On request" |
-| Q3 | Spelling of "Cylon Kavala" and the PIN code | PDF spelling, no PIN |
+| Q3 | The PIN code | No PIN ("Cylon Kavala" dropped at the owner's request, 2027-01-02) |
 | Q4 | The earlier site had "8/314A" and "Vaikom", and the PIN 686605. Are any of these still correct? | Not shown |
 | Q5 | May the site say "best prices" (PDF wording)? | "Competitive prices" |
 | Q6 | Which registrations may be shown (IEC, APEDA, FSSAI, GST…)? | None |
 | Q7 | Should buyers be able to download the PDF catalogue? | Not published |
 | Q8 | Air, sea or both, and which UAE entry points? | Buyer fills in destination |
-| Q9 | Original logo (SVG or high-res PNG) and real product or farm photos? | Logo from the PDF; no photos |
+| Q9 | Original logo (SVG or high-res PNG) and real product or farm photos? | Logo from the PDF; stock placeholders on 17 product cards |
 | Q10 | Final domain and host? **Launch blocker.** | `NEXT_PUBLIC_SITE_URL` unset, `noindex` |
 | Q11 | Product 17: "Kerala" or "South India" in its name? | PDF name |
 | Q12 | When was the LLP founded (separately from wholesale since 2004)? | Not stated |
@@ -100,9 +100,14 @@ docs/               # the source PDF (gitignored, never published)
 Follow the PDF so that the site and the catalogue clearly belong together: clean, trustworthy and fresh, with generous spacing, no heavy gradients and no decorative animation.
 
 **Minimal style (2027-01-01).** Based on current B2B design references: calm layouts, generous white space, one typeface with a clear size scale, few colours used as accents, hairline dividers instead of filled boxes, and motion only as feedback.
-- Navy type on white. Green is a small accent (eyebrow dots, the month strip, step numbers). Each page has one strong block of colour, the navy "Get in touch" panel.
+- Navy type on white. Green is a small accent (eyebrow dots, the month strip, step numbers, the words "South India" in the home title). Each page has one strong block of colour, the navy "Get in touch" panel.
+- Text blocks reach the page edges on wide screens: page titles sit on the left with their introduction on the right, and the CTA panel, note box and privacy sections use the same two columns. Section titles stand alone (with at most a link such as "View all products" on the right), so the content below speaks for itself. Everything stacks on phones.
 - Headings in Poppins 500 with tight letter-spacing; body text 400 in grey. Pill-shaped buttons.
-- Sections 64–96 px apart. Cards have a 1 px border, no shadow and no coloured header.
+- One type scale (`app/globals.css`): page titles (`text-display`, 30–48 px), section titles (`text-title`, 24–32 px), card and form-section titles (`text-subtitle`, 18–20 px) and intro text (`text-lead`, 17–18 px) grow smoothly with the screen width. Body text is 16 px, card text and hints 15 px; 14 px is kept for small print (breadcrumbs, counters, the copyright line).
+- Header: the "VS" mark (the footer keeps the full logo with the name), the three links centred in a pill-shaped group (the current page on a white chip) and "Request a quote". No line at the top of the page; once it scrolls, a hairline and a soft shadow fade in (CSS scroll timeline, no JavaScript). On small screens, a bordered menu button opens large links with chevrons.
+- Buttons: pills 40 px tall (44 px for the main hero and panel actions), 15 px text, with a 44 px tap area; main actions end in a small round arrow chip; a slight press effect. Filter chips match (40 px, with a count badge).
+- Motion, all off under reduced motion: FAQ answers slide open and fade in, the plus turns into a cross; the floating WhatsApp button shows a small "Have a question? Chat with us on WhatsApp" card on hover or keyboard focus (Escape closes it).
+- Fluid spacing, like the type: sections 56–96 px apart (`py-section`), a section title 32–44 px above its content (`mt-stack`), and 20–24 px between cards. On wide screens the home hero fills the first screen below the header, with the trust points along its foot; the next section starts on scroll. Product cards have a 1 px border, no shadow and no coloured header; the four category cards are tinted pale blue and pale green with a large number.
 - Nothing repeats on a page: the contact details appear in the footer (and beside the quote form), not in the hero or the CTA panel.
 - Form fields, filter chips and outline buttons use `line-strong` (`#7A889C`, 3.6:1) so their edges meet WCAG 1.4.11.
 
@@ -114,13 +119,16 @@ Follow the PDF so that the site and the catalogue clearly belong together: clean
 | green | `#3F9A3A` | Rules and decoration only (3.56:1 on white) |
 | green-text | `#337D2F` | Green text and fills behind white text (AA 5.10:1) |
 | grey | `#5B6675` | Body text (5.83:1) |
-| pale blue / pale green | `#F2F6FB` / `#EAF5E8` | One section band per page; the "Please note" box |
+| pale blue / pale green | `#F2F6FB` / `#EAF5E8` | One section band per page; the "Please note" box and category cards |
+| WhatsApp green | `#25D366` | Only behind the white WhatsApp logo (their rules forbid recolouring it); never behind text |
 | line-strong | `#7A889C` | Borders of form fields, chips and outline buttons (3.6:1) |
 
-- Font: Poppins. Logo: the PDF copy on white (480 × 273 px, served scaled down to 320 × 182 px), never stretched or redrawn, and temporary until Q9.
-- Product cards keep the catalogue's content and numbering: name with its catalogue number, description, then the min. order, packing and availability rows. A 12-month strip sits directly under the availability row, only when the months vary (a season or a peak), so the text above it is its key: solid green marks the months the text names, soft green the rest of a year-round product's months, grey months with no supply. Plain year-round products show no strip. The home page uses a compact card: name, one availability line with a calendar icon, and the enquiry button (no strip, no catalogue number).
-- Cards work without photos. No stock or AI images presented as the company's own.
-- Always-visible enquiry paths: "Request a quote" in the header, and a bottom bar on mobile (a WhatsApp button, or the enquiry list count and Continue) that never covers form controls.
+- Font: Poppins. Logo: the PDF copy on white (480 × 273 px, served scaled down to 320 × 182 px), never stretched or redrawn, and temporary until Q9. The header shows only the "VS" mark, cropped from the same logo (`public/brand/logo-mark.png`).
+- Product cards keep the catalogue's content and numbering: name with its catalogue number, description, then the min. order, packing and availability rows. A 12-month strip sits directly under the availability row, only when the months vary (a season or a peak), so the text above it is its key: solid green marks the months the text names, soft green the rest of a year-round product's months, grey months with no supply. Plain year-round products show no strip. Every card has the product photo across the top (3:2, edge to edge, a hairline below), or a plain pale-blue placeholder with a sprout icon where there is none, so cards in a row line up. The home page uses a compact card: photo, name, one availability line with a calendar icon, and the enquiry button (no strip, no catalogue number).
+- Cards work without photos. No stock or AI images presented as the company's own, with one recorded exception: at the owner's request (2027-01-02), the product cards show free-licence stock photos (Unsplash and Pexels, credited in `docs/photo-credits.md`) as placeholders, to be replaced with the company's own before launch. Chinese Potato (Koorka) has none, because no free photo of it exists and a look-alike would mislead.
+- Until the company's own photos exist (Q9), the home hero shows a dotted globe centred on South Asia (land from Natural Earth, public domain) with a Kerala pin and thin green curves fanning out in every direction, labelled "International markets". The curves fade out instead of ending at a place, because only "the UAE and other international markets" is confirmed, and there is no plane, ship or port name, as Q8 is open.
+- WhatsApp buttons and links use the official WhatsApp glyph (2026 logo pack from Meta's Brand Resource Center), unchanged and only in WhatsApp green or white.
+- Always-visible enquiry paths: "Request a quote" in the header, and a bottom bar on mobile (a round WhatsApp button with the official logo, or the enquiry list count and Continue) that never covers form controls.
 
 ```
 HOME
@@ -146,8 +154,8 @@ HOME
 ## 5. Pages
 | Route | Content |
 |---|---|
-| `/` | Hero, trust points, categories, featured products, why buyers, order steps, CTA |
-| `/products` | All 18 products grouped by category, with search, category filters, a note that months are indicative and "Add to enquiry" on each card, plus the PDF's "Please note" |
+| `/` | Hero (with the export globe, and the trust points in a row below), categories, featured products with photos, why buyers, order steps, CTA |
+| `/products` | All 18 products grouped by category, with photos, one toolbar for search and category filters (with counts), a note that months are indicative and "Add to enquiry" on each card, plus the PDF's "Please note" |
 | `/about` | Who the company is, own farms and wholesale background, what it exports, why buyers work with it |
 | `/how-to-order` | The five PDF steps, FAQs built only from PDF statements, "Please note" |
 | `/request-a-quote` | Quote form (§7), direct phone, WhatsApp and email, address and map link |
@@ -164,11 +172,14 @@ Fields: products (one or more rows: product, quantity, unit in kg, tonnes, carto
 
 Behaviour:
 1. Products added on the Products page, or from `?product=<slug>`, are filled in.
-2. "Send on WhatsApp" (`wa.me/<digits>?text=…`) and "Send by email" (`mailto:` with subject and body) are real links opened from the click. Both carry the same message, with empty fields left out (`lib/quote.ts`).
+2. "Send on WhatsApp" (`wa.me/<digits>?text=…`), "Send by email" (`mailto:` with subject and body) and "Open in Gmail" (Gmail's web compose page, for buyers with no email app set up, where `mailto:` opens nothing) are real links opened from the click. All carry the same message, with empty fields left out (`lib/quote.ts`).
 3. Errors appear beside each field and in a summary; focus moves to the first error, and typed values are kept.
 4. "Copy message" and a preview for buyers without WhatsApp or an email app.
 5. Never say "Enquiry sent". The buyer is told the message still has to be sent from their own app.
-6. Tests: message format, encoding (line breaks, `&`, `#`, `+`, emoji, Arabic, lone surrogates), validation, limits, and month ranges across the new year.
+6. The site can't see what happens in WhatsApp or the email app, so after a send button it asks "Did you send it?" (focus moves there when the buyer comes back to the tab). "Yes, I sent it" clears the form and the enquiry list and shows a thank-you; "Not yet" keeps everything; editing the form dismisses the question. If the app didn't open, the question offers Gmail and copying the message or our email address.
+7. The draft and the open question are kept in `sessionStorage` (`lib/quote-draft.ts`), so a phone reloading the page while WhatsApp is open loses nothing. They are cleared on "Yes" or when the tab closes, and products taken off the enquiry list elsewhere drop out of the draft.
+8. The required date can't be before today.
+9. Tests: message format, encoding (line breaks, `&`, `#`, `+`, emoji, Arabic, lone surrogates), the Gmail link, validation (including past dates), limits, draft reading and merging, and month ranges across the new year.
 
 Later: server delivery (Formspree or Web3Forms, or a serverless route if static export is dropped), honeypot field, auto-reply.
 
@@ -215,6 +226,47 @@ Later: server delivery (Formspree or Web3Forms, or a serverless route if static 
 - [x] Screenshots at 1440 and 390 px (offline build, stand-in font) reviewed
 - [x] Simpler availability: home cards show one text line (no strip, key or catalogue number); on Products the strip sits under the availability row, only for the 5 products with a season or peak, and needs no separate key
 - [ ] Recheck with the real Poppins in `pnpm build` / `pnpm preview`
+
+### Home and layout refresh (2027-01-02)
+- [x] Text aligned to the page width: split section and page headers, CTA panel with the buttons on the right, note box and privacy sections in two columns on wide screens
+- [x] Home hero: larger title with a green accent, pale-green panel with the Kerala → UAE drawing and the trust points (with icons); tinted, fully clickable category cards; larger headings and small text
+- [x] Official WhatsApp logo on the floating button, the enquiry bar, the quote form, the CTA panel and the contact list
+- [x] Checked offline at 320–1440 px (no overflow) and with axe (no violations); recheck with the real Poppins in `pnpm build` / `pnpm preview`
+
+### Quote form follow-up (2027-01-02)
+- [x] "Did you send it?" after WhatsApp, email, Gmail or copy; "Yes" clears the form and the enquiry list and shows a thank-you; the draft survives a reload (per-tab `sessionStorage`)
+- [x] Email fallback: "Open in Gmail", and copying the message or our address (a `mailto:` link needs an email app set up on the device)
+- [x] Form redesign: numbered section cards, a send panel, a product row that lays out by its own width, aligned phone and email fields, no past required dates; privacy page updated
+- [x] Checked offline at 360, 390, 1024 and 1440 px, with axe in the filled, error, "Did you send it?" and thank-you states; recheck with the real Poppins in `pnpm build` / `pnpm preview`
+
+### Type, header and hero map (2027-01-02)
+- [x] One fluid type scale (display, title, subtitle, lead) used by every page; hints, errors, eyebrows and the footer text raised from 14 to 15 px
+- [x] Header: centred pill-shaped navigation with the current page on a white chip, arrow on "Request a quote", bordered menu button and larger mobile links
+- [x] Home hero: a map of the Arabian Sea with Kerala and the UAE labelled, in place of the rings; trust points moved to a row under the hero
+- [x] Checked offline at 360–1440 px (no overflow) and with axe; recheck with the real Poppins in `pnpm build` / `pnpm preview`
+
+### Globe, photos, smaller type and spacing (2027-01-02)
+- [x] Home hero: title says "for international buyers"; the UAE map replaced by a dotted globe with curves fanning out from Kerala
+- [x] Home section headings without the side text; "A selection of our products" keeps only "View all products"
+- [x] Smaller type on desktop (h1 48 px, h2 32 px at most), phone sizes checked (h1 30 px, body 16 px, fields 16 px so iOS does not zoom)
+- [x] More room: fluid `section` and `stack` spacing tokens on every page, wider card gaps, roomier page headers and trust row
+- [x] Temporary stock photos on the six home cards (WebP, 960 × 640, credits in `docs/photo-credits.md`); photo after the text in the source so screen readers reach the name first
+- [x] Checked offline at 320–1440 px (no overflow) and with axe on every page and state; recheck with the real Poppins in `pnpm build` / `pnpm preview`
+- [ ] Replace the stock photos with the company's own before launch (Q9), and add one for Chinese Potato
+
+### Hero screen, header, buttons and photos on Products (2027-01-02)
+- [x] Home hero fills the first screen on wide screens; section spacing reduced to 56–96 px
+- [x] Header: no line at the top, a hairline and soft shadow once the page scrolls; the "VS" mark as the header logo (full logo in the footer)
+- [x] Hero caption "Farm-fresh and carefully graded" (was "Fresh from South India")
+- [x] Smaller, refined buttons (40/44 px with a 44 px tap area, arrow chip, press effect)
+- [x] Photos on the Products page cards too: 11 more stock photos, a placeholder for Chinese Potato
+- [x] Products toolbar: search with a clear button, compact chips with count badges, result count and season note along its foot
+- [x] FAQ answers slide open and fade in; WhatsApp button shows a "Have a question?" card on hover or focus
+- [x] Address starts at Thalayolaparambu everywhere ("Cylon Kavala" removed at the owner's request)
+- [x] Checked offline at 320–1440 px (no overflow) and with axe on every page and state; recheck with the real Poppins in `pnpm build` / `pnpm preview`
+- [x] Quote page "Contact us directly" as a bordered card (`ContactCard`, smaller type): phone, WhatsApp and email as labelled rows with icon chips, the company name in the address, a clear map link
+- [x] "Get in touch" panel: text and buttons together on the left, an "Include in your enquiry" checklist on the right (between them on phones)
+- [x] Fixed a dev-only hydration error on the quote page (`use(browser())` in `QuoteFormWithParams`) and the smooth-scroll warning (`data-scroll-behavior`)
 
 ### Phase 2: Polish, SEO, launch
 - [x] Per-page metadata and Open Graph image

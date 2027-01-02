@@ -7,6 +7,7 @@ import {
   hasErrors,
   initialQuoteValues,
   limits,
+  localDate,
   quoteSubject,
   toQuoteRequest,
   validateQuote,
@@ -279,5 +280,21 @@ describe("validateQuote", () => {
     expect(
       validateQuote({ ...minimalValues, requiredDate: "2027-02-30" }),
     ).toHaveProperty("requiredDate");
+  });
+
+  it("rejects a date before today, when today is given", () => {
+    const values = { ...minimalValues, requiredDate: "2027-01-01" };
+    expect(validateQuote(values, "2027-01-02").requiredDate).toBe(
+      "Choose today or a later date.",
+    );
+    expect(validateQuote(values, "2027-01-01")).toEqual({});
+    expect(validateQuote(values)).toEqual({});
+  });
+});
+
+describe("localDate", () => {
+  it("formats the local date as yyyy-mm-dd", () => {
+    expect(localDate(new Date(2027, 0, 2, 23, 30))).toBe("2027-01-02");
+    expect(localDate(new Date(2027, 10, 9))).toBe("2027-11-09");
   });
 });

@@ -23,23 +23,35 @@ export const common = {
   email: "Email",
   address: "Address",
   chatOnWhatsapp: "Chat on WhatsApp",
+  /** Card beside the floating WhatsApp button, on hover or keyboard focus. */
+  whatsappTip: {
+    title: "Have a question?",
+    body: "Chat with us on WhatsApp",
+  },
   openMaps: "Open in Google Maps",
   stepLabel: (n: number) => `Step ${n}: `,
   optional: " (optional)",
 };
 
+/** `id` picks the icon shown beside each point. */
 export const trustPoints = [
   {
+    id: "experience",
     title: `Since ${site.wholesaleSince}`,
     body: "Vegetable wholesale experience",
   },
-  { title: "Own farms", body: "Part of our produce is grown by us" },
+  {
+    id: "farms",
+    title: "Own farms",
+    body: "Part of our produce is grown by us",
+  },
   // TODO(owner): the PDF says "Best Prices". Using "competitive prices" until the owner confirms.
   {
+    id: "direct",
     title: "Farm-direct supply",
     body: "Competitive prices on produce from South India",
   },
-];
+] as const;
 
 export const whyBuyers = {
   eyebrow: "Our strengths",
@@ -96,7 +108,10 @@ export const catalogueNote = {
 
 export const ctaCopy = {
   title: "Get in touch",
-  body: "Tell us the products, quantities, destination port and preferred packing. We reply with current prices and supply capacity.",
+  body: "Send us your requirement and we reply with current prices and supply capacity.",
+  /** The checklist beside the text: what a useful enquiry contains. */
+  includeTitle: "Include in your enquiry",
+  include: ["Products", "Quantities", "Destination port", "Preferred packing"],
 };
 
 export const homeCopy = {
@@ -107,20 +122,28 @@ export const homeCopy = {
   },
   hero: {
     eyebrow: site.tagline,
-    title: "Fresh vegetables and fruits from South India for UAE buyers",
+    title:
+      "Fresh vegetables and fruits from South India for international buyers",
+    /** The part of the title shown in green; must appear in `title`. */
+    titleAccent: "South India",
     lead: "Vegsolix Exports LLP is a Kerala-based exporter with its own farms. We also buy directly from growers across South India. We supply importers, wholesalers and distributors in the quantities and packing that suit their market.",
+  },
+  /** Labels on the home page globe (decorative; the title says the same). */
+  globe: {
+    base: "Kerala, India",
+    baseNote: "Where we're based",
+    markets: "International markets",
+    marketsNote: "Where our buyers are",
   },
   trustLabel: "At a glance",
   categories: {
     eyebrow: "Products",
     title: "What we export",
-    body: "Fresh produce from South India, from chillies and roots to seasonal specials.",
     linkPrefix: "See",
   },
   featured: {
     eyebrow: "Catalogue",
     title: "A selection of our products",
-    body: "Add products to your enquiry and send one request for all of them.",
     link: "View all products",
   },
   steps: {
@@ -161,8 +184,10 @@ export const productsCopy = {
   intro:
     "Fresh vegetables, fruits and produce from South India. Add the products you need to your enquiry, then send one request for all of them.",
   searchLabel: "Search products",
+  searchPlaceholder: "Search by name",
   searchHint:
     "You can also search by other names, such as okra, amla or koorka.",
+  clearSearch: "Clear search",
   filterLabel: "Product group",
   allLabel: "All products",
   resultCount: (n: number) =>
@@ -267,6 +292,7 @@ export const quoteCopy = {
   },
   delivery: {
     legend: "Delivery",
+    hint: "Where and when you need the goods.",
     destination: "Destination port or airport",
     destinationHint: "Where the goods should arrive.",
     location: "Country or city",
@@ -276,11 +302,13 @@ export const quoteCopy = {
   },
   details: {
     legend: "Your details",
+    hint: "Who the request is from, so we can reply.",
     name: "Your name",
     company: "Company",
     phone: "Phone or WhatsApp",
     phoneHint: "Include the country code.",
     email: "Email",
+    emailHint: "Where to reply if you prefer email.",
   },
   message: {
     label: "Message",
@@ -305,24 +333,70 @@ export const quoteCopy = {
     email: "Enter an email address like name@company.com.",
     phone: "Enter a phone number with the country code, like +971 50 123 4567.",
     requiredDate: "Enter a valid date.",
+    requiredDatePast: "Choose today or a later date.",
     describeOther: "Describe the other product in your message.",
   },
   send: {
+    title: "Send your request",
+    note: "The buttons open WhatsApp, your email app or Gmail with your message filled in. Nothing reaches us until you press send there.",
     whatsapp: "Send on WhatsApp",
     email: "Send by email",
+    otherWays: "Other ways:",
+    gmail: "Open in Gmail",
     copy: "Copy message",
-    note: "These buttons open WhatsApp or your email app with your message filled in. Nothing reaches us until you press send there.",
+  },
+  /**
+   * Shown after a send button is used. The site can't see whether the buyer
+   * pressed send in WhatsApp or their email app, so it asks.
+   */
+  check: {
+    whatsapp: {
+      title: "Did you send it on WhatsApp?",
+      body: "WhatsApp should now be open with your message. It reaches us only once you press send there.",
+      fallback: `WhatsApp didn't open? Copy the message and send it to us on WhatsApp at ${site.contact.phoneDisplay}.`,
+    },
+    email: {
+      title: "Did you send the email?",
+      body: "Your email app should now be open with your message. It reaches us only once you press send there.",
+      fallback: `No email app opened? Open the message in Gmail, or copy it and email it to ${site.contact.email}.`,
+    },
+    gmail: {
+      title: "Did you send it from Gmail?",
+      body: "Gmail should now be open in a new tab with your message. It reaches us only once you press send there.",
+      fallback: `Don't use Gmail? Copy the message and email it to ${site.contact.email}.`,
+    },
+    copy: {
+      title: "Message copied. Did you send it?",
+      body: "Paste it into WhatsApp or an email to us, then press send.",
+      fallback: `Send it to us on WhatsApp at ${site.contact.phoneDisplay} or by email to ${site.contact.email}.`,
+    },
+    yes: "Yes, I sent it",
+    notYet: "Not yet",
+    yesNote: "“Yes” clears this form and your enquiry list.",
+    copyAddress: "Copy email address",
+    copied: "Copied",
   },
   status: {
-    whatsapp:
-      "WhatsApp should now be open with your message. It has not been sent yet: press send in WhatsApp to send it to us.",
-    email:
-      "Your email app should now be open with your message. It has not been sent yet: press send in your email app to send it to us.",
-    copied:
-      "Message copied. Paste it into WhatsApp or an email to us, then send it.",
+    copiedMessage: "Message copied.",
+    copiedAddress: "Email address copied.",
     copyFailed:
       "Your browser didn't allow copying. Select the text in the message preview below and copy it.",
-    fallback: `If nothing opened, copy the message and send it to us on WhatsApp at ${site.contact.phoneDisplay} or by email to ${site.contact.email}.`,
+    copyAddressFailed:
+      "Your browser didn't allow copying. Select the email address above and copy it.",
+  },
+  /** Shown once the buyer says they sent the message. */
+  done: {
+    title: "Thank you for your request",
+    reply: {
+      whatsapp: "We'll reply to you on WhatsApp.",
+      email: "We'll reply to you by email.",
+      gmail: "We'll reply to you by email.",
+      copy: "We'll reply to you on WhatsApp or by email, wherever you sent it.",
+    },
+    cleared: "We've cleared the form and your enquiry list.",
+    again: "Start a new request",
+    browse: "Browse products",
+    help: "If your message didn't go through, contact us directly using the details on this page.",
   },
   preview: "Preview your message",
   previewLabel: "Your message",
@@ -372,7 +446,8 @@ export const privacyCopy = {
     {
       title: "The quote form",
       body: [
-        "The quote form does not send or store anything on a server. When you choose “Send on WhatsApp” or “Send by email”, your browser opens WhatsApp or your email app with the message filled in. Nothing reaches us until you press send there.",
+        "The quote form does not send or store anything on a server. When you choose “Send on WhatsApp”, “Send by email” or “Open in Gmail”, your browser opens WhatsApp, your email app or Gmail with the message filled in. Nothing reaches us until you press send there.",
+        "While you fill in the form, what you type is kept in this browser tab's session storage, so it isn't lost if the page reloads, for example when you switch to WhatsApp and back. It is deleted when you close the tab, or when you tell the form you sent your message.",
         "When you send the message, we receive what you wrote and the phone number or email address it comes from. We use these details to reply to your enquiry.",
       ],
     },
@@ -385,7 +460,7 @@ export const privacyCopy = {
     {
       title: "Other services",
       body: [
-        "Links to WhatsApp, your email app and Google Maps take you to those services, and their own privacy policies apply.",
+        "Links to WhatsApp, Gmail, your email app and Google Maps take you to those services, and their own privacy policies apply.",
         "Like most websites, the server that hosts this site may record standard technical information, such as your IP address and browser type, to deliver and protect the site.",
       ],
     },

@@ -52,14 +52,20 @@ export function ProductBrowser({ groups }: { groups: BrowserGroup[] }) {
 
   return (
     <div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-end">
-        <form role="search" onSubmit={(e) => e.preventDefault()}>
-          <label htmlFor="product-search" className="mb-1.5 block font-medium">
+      {/* One toolbar: search on top, the group chips below it (they fit on
+          one row on wide screens), the result count along the foot. */}
+      <div className="rounded-panel border border-border p-4 sm:p-6">
+        <form
+          role="search"
+          onSubmit={(e) => e.preventDefault()}
+          className="max-w-xl"
+        >
+          <label
+            htmlFor="product-search"
+            className="mb-2 block text-md font-medium"
+          >
             {copy.searchLabel}
           </label>
-          <p id="product-search-hint" className="mb-1.5 text-sm text-muted">
-            {copy.searchHint}
-          </p>
           <div className="relative">
             <Search
               aria-hidden="true"
@@ -71,17 +77,41 @@ export function ProductBrowser({ groups }: { groups: BrowserGroup[] }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              placeholder={copy.searchPlaceholder}
               aria-describedby="product-search-hint"
               autoComplete="off"
               enterKeyHint="search"
               maxLength={60}
-              className={cn(controlClasses, "rounded-pill pl-11")}
+              className={cn(
+                controlClasses,
+                "rounded-pill pr-14 pl-11 [&::-webkit-search-cancel-button]:appearance-none",
+              )}
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  searchRef.current?.focus();
+                }}
+                className="absolute top-1/2 right-0.5 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-pill text-muted transition-colors duration-150 hover:bg-subtle hover:text-heading"
+              >
+                <X aria-hidden="true" className="size-5" />
+                <span className="sr-only">{copy.clearSearch}</span>
+              </button>
+            )}
           </div>
+          <p id="product-search-hint" className="mt-2 text-sm text-muted">
+            {copy.searchHint}
+          </p>
         </form>
 
-        <div role="group" aria-labelledby="product-filter-label">
-          <p id="product-filter-label" className="mb-1.5 font-medium">
+        <div
+          role="group"
+          aria-labelledby="product-filter-label"
+          className="mt-6"
+        >
+          <p id="product-filter-label" className="mb-2 text-md font-medium">
             {copy.filterLabel}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -94,33 +124,41 @@ export function ProductBrowser({ groups }: { groups: BrowserGroup[] }) {
                   aria-pressed={active}
                   onClick={() => setCategory(f.id)}
                   className={cn(
-                    "inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-4 text-sm font-medium transition-colors duration-150",
+                    // 40px chips; ::before makes the tap area 44px.
+                    "relative inline-flex min-h-10 items-center gap-2 rounded-pill border pr-2 pl-4 text-md font-medium transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-0.5",
                     active
                       ? "border-primary bg-primary text-on-primary"
                       : "border-border-strong bg-surface text-ink hover:border-heading",
                   )}
                 >
                   {f.label}
-                  <span className={active ? "text-on-primary" : "text-muted"}>
-                    ({f.count})
+                  <span
+                    className={cn(
+                      "min-w-6 rounded-pill px-1.5 text-center text-sm tabular-nums",
+                      active ? "bg-on-primary/15" : "bg-subtle text-muted",
+                    )}
+                  >
+                    <span className="sr-only">(</span>
+                    {f.count}
+                    <span className="sr-only">)</span>
                   </span>
                 </button>
               );
             })}
           </div>
         </div>
-      </div>
 
-      <div className="mt-10 flex flex-col gap-2 border-t border-border pt-5 md:flex-row md:items-center md:justify-between">
-        <p role="status" className="text-sm font-medium text-ink">
-          {copy.resultCount(shown)}
-        </p>
-        <p className="text-sm text-muted">{copy.seasonNote}</p>
+        <div className="mt-6 flex flex-col gap-1 border-t border-border pt-4 md:flex-row md:items-center md:justify-between md:gap-4">
+          <p role="status" className="text-md font-medium text-ink">
+            {copy.resultCount(shown)}
+          </p>
+          <p className="text-sm text-muted">{copy.seasonNote}</p>
+        </div>
       </div>
 
       {shown === 0 ? (
         <div className="mt-8 rounded-card bg-subtle p-6 sm:p-8">
-          <h2 className="text-xl font-medium">
+          <h2 className="text-subtitle font-medium">
             {copy.empty.title(query.trim())}
           </h2>
           <p className="mt-2 max-w-2xl text-muted">{copy.empty.body}</p>
@@ -148,11 +186,11 @@ export function ProductBrowser({ groups }: { groups: BrowserGroup[] }) {
           >
             <h2
               id={`${group.id}-heading`}
-              className="text-2xl font-medium tracking-tight"
+              className="text-subtitle font-medium"
             >
               {group.label}
             </h2>
-            <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="mt-6 grid gap-5 md:grid-cols-2 lg:gap-6 xl:grid-cols-3">
               {group.items.map((item) => (
                 <li key={item.slug}>{item.card}</li>
               ))}

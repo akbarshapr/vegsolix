@@ -4,19 +4,24 @@ import { common } from "@/content/pages";
 import { site } from "@/content/site";
 
 /**
- * The logo from the company PDF, scaled down to 320 × 182 px on white. It
- * is only ever shown smaller than that size, never stretched or redrawn.
+ * The header's home link: just the "VS" mark from the company logo (the
+ * footer shows the full logo with the name). Shown smaller than its file,
+ * never stretched or redrawn; the alt text names the company.
  */
 export function Logo() {
+  const { src, width, height } = site.logoMark;
   return (
-    <Link href="/" className="inline-flex shrink-0">
+    <Link
+      href="/"
+      className="inline-flex min-h-11 shrink-0 items-center rounded-control"
+    >
       <Image
-        src={site.logo.src}
-        width={site.logo.width}
-        height={site.logo.height}
+        src={src}
+        width={width}
+        height={height}
         alt={common.logoAlt}
         loading="eager"
-        className="h-10 w-auto lg:h-11"
+        className="h-8 w-auto lg:h-9"
       />
     </Link>
   );
