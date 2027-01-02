@@ -27,14 +27,21 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${poppins.variable} h-full`}>
+    <html
+      lang="en"
+      // Smooth scrolling (globals.css) is for links within a page; Next.js
+      // turns it off while changing pages, so a new page opens at the top.
+      data-scroll-behavior="smooth"
+      className={`${poppins.variable} h-full`}
+    >
       <body className="flex min-h-full flex-col">
         <SkipLink />
         <Header />
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
+          {/* Last in <main> so it sits inside a landmark; sticky, it still ends above the footer. */}
+          <BottomBar />
         </main>
-        <BottomBar />
         <Footer />
         <p
           id={ANNOUNCER_ID}

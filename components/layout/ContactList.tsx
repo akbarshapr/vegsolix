@@ -1,21 +1,16 @@
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { WhatsAppLogo } from "@/components/ui/WhatsAppLogo";
 import { common } from "@/content/pages";
-import { fullAddress, mapsUrl, site } from "@/content/site";
+import { fullAddress, site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { mailtoUrl } from "@/lib/mailto";
-import { whatsappGreeting, whatsappUrl } from "@/lib/whatsapp";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 /**
- * Phone, WhatsApp, email and address, all built from content/site.ts.
- * Used in the footer and on the quote page.
+ * Phone, WhatsApp, email and address for the footer, all built from
+ * content/site.ts. The quote page shows the same details as ContactCard.
  */
-export function ContactList({
-  showMapLink = false,
-  className,
-}: {
-  showMapLink?: boolean;
-  className?: string;
-}) {
+export function ContactList({ className }: { className?: string }) {
   const iconClass = "mt-0.5 size-5 shrink-0 text-muted";
   const linkClass =
     "inline-flex min-h-11 items-center underline decoration-border-strong decoration-1 underline-offset-4 hover:decoration-current";
@@ -29,9 +24,9 @@ export function ContactList({
         </a>
       </li>
       <li className="flex gap-3">
-        <MessageCircle aria-hidden="true" className={cn(iconClass, "mt-3")} />
+        <WhatsAppLogo className={cn(iconClass, "mt-3 text-whatsapp")} />
         <a
-          href={whatsappUrl(whatsappGreeting)}
+          href={whatsappUrl(common.whatsappGreeting)}
           target="_blank"
           rel="noopener noreferrer"
           className={linkClass}
@@ -52,17 +47,6 @@ export function ContactList({
         <div>
           <span className="sr-only">{common.address}: </span>
           <address className="not-italic">{fullAddress}</address>
-          {showMapLink && (
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              {common.openMaps}
-              <span className="sr-only">{common.newTab}</span>
-            </a>
-          )}
         </div>
       </li>
     </ul>

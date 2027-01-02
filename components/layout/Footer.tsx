@@ -18,7 +18,7 @@ export function Footer() {
             alt={site.name}
             className="h-14 w-auto"
           />
-          <p className="mt-5 max-w-sm text-sm text-muted">{site.description}</p>
+          <p className="mt-5 max-w-sm text-md text-muted">{site.description}</p>
         </div>
 
         <nav aria-labelledby="footer-pages">

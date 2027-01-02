@@ -32,9 +32,10 @@ function normaliseUrl(value: string): string {
 export const site = {
   name: "VEGSOLIX EXPORTS LLP",
   shortName: "Vegsolix Exports",
-  tagline: "Fresh from South India",
+  /** The hero's small caption: freshness and care in grading, without hype words. */
+  tagline: "Farm-fresh and carefully graded",
   description:
-    "Vegsolix Exports LLP is a Kerala-based exporter of fresh vegetables, fruits and agricultural produce from South India, for importers, wholesalers and distributors in the UAE and other international markets.",
+    "Vegsolix Exports LLP is a Kerala-based exporter of fresh vegetables, fruits and agricultural produce from South India. We supply importers, wholesalers and distributors in the UAE and other international markets.",
   /** The PDF dates the vegetable wholesale business, not exporting and not the LLP. */
   wholesaleSince: 2004,
 
@@ -52,14 +53,16 @@ export const site = {
   },
 
   /**
-   * Address exactly as the PDF gives it. No PIN code until the owner confirms it.
+   * Address, written once: the footer, the quote page, the map link and the
+   * structured data are all built from these fields. It starts at
+   * Thalayolaparambu (the owner asked to drop "Cylon Kavala", 2027-01-02).
+   * No PIN code until the owner confirms it.
    * TODO(owner): the previous site used "8/314A, Thalayolaparambu, Vaikom,
    * Kottayam, Kerala – 686605". Confirm whether the building number,
-   * "Vaikom" and the PIN code should be added, and the spelling of "Cylon Kavala".
+   * "Vaikom" and the PIN code should be added.
    */
   address: {
-    lines: ["Cylon Kavala", "Thalayolaparambu", "Kottayam", "Kerala", "India"],
-    streetAddress: "Cylon Kavala, Thalayolaparambu",
+    streetAddress: "Thalayolaparambu",
     locality: "Kottayam",
     region: "Kerala",
     country: "India",
@@ -68,16 +71,36 @@ export const site = {
 
   /** Navy from the PDF, for the browser toolbar and the web manifest. Keep in step with --palette-navy. */
   themeColor: "#12315c",
+  /** Page background for the web manifest. Keep in step with --palette-white. */
+  backgroundColor: "#ffffff",
 
   logo: {
-    // Taken unchanged from the PDF. TODO(owner): replace with the original logo file (SVG) when available.
+    // The PDF's logo (480 × 273 px), scaled down without redrawing to the size
+    // the site needs: sharp at 3× on the largest (footer) display.
+    // TODO(owner): replace with the original logo file (SVG) when available.
     src: "/brand/logo.png",
-    width: 480,
-    height: 273,
+    width: 320,
+    height: 182,
+  },
+
+  /**
+   * Just the "VS" mark, for the header: cropped (not redrawn) from the app
+   * icon, which comes from the same PDF logo. The footer and the structured
+   * data keep the full logo with "VEGSOLIX EXPORTS".
+   */
+  logoMark: {
+    src: "/brand/logo-mark.png",
+    width: 183,
+    height: 96,
   },
 } as const;
 
-export const fullAddress = site.address.lines.join(", ");
+const { streetAddress, locality, region, country } = site.address;
+
+/** "Thalayolaparambu, Kottayam, Kerala, India" */
+export const fullAddress = [streetAddress, locality, region, country].join(
+  ", ",
+);
 
 export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   fullAddress,

@@ -1,6 +1,7 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { ChevronRight, Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { NavLink } from "@/components/layout/NavLink";
@@ -9,10 +10,17 @@ import { common } from "@/content/pages";
 
 /**
  * Disclosure menu for small screens. Closes on Escape (focus returns to the
- * button), on a click outside, and when a link is chosen.
+ * button), on a click outside, when a link is chosen, and when the page
+ * changes some other way, such as the browser's Back button.
  */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const [shownPath, setShownPath] = useState(pathname);
+  if (pathname !== shownPath) {
+    setShownPath(pathname);
+    setOpen(false);
+  }
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -43,7 +51,7 @@ export function MobileNav() {
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen(!open)}
-        className="inline-flex size-12 items-center justify-center rounded-pill text-heading hover:bg-subtle"
+        className="inline-flex size-12 items-center justify-center rounded-pill border border-border text-heading hover:border-border-strong hover:bg-subtle"
       >
         <span className="sr-only">
           {open ? common.menuClose : common.menuOpen}
@@ -67,10 +75,14 @@ export function MobileNav() {
                 <NavLink
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center border-b border-border text-lg font-medium text-muted hover:text-heading"
-                  activeClassName="text-heading"
+                  className="group/item flex min-h-14 items-center justify-between gap-4 border-b border-border text-lg font-medium text-heading hover:text-link"
+                  activeClassName="text-positive"
                 >
                   {item.label}
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-5 text-muted transition-transform duration-150 group-hover/item:translate-x-0.5"
+                  />
                 </NavLink>
               </li>
             ))}

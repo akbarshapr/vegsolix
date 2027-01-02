@@ -22,27 +22,21 @@ export default function AboutPage() {
         <p>{aboutCopy.intro}</p>
       </PageHeader>
 
-      <section aria-labelledby="who-heading" className="py-16 sm:py-24">
+      <section aria-labelledby="who-heading" className="py-section">
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
             <SectionHeading id="who-heading" title={aboutCopy.who.title} />
-            <div className="max-w-3xl space-y-5 text-lg text-muted">
+            <div className="max-w-3xl space-y-5 text-lead text-muted">
               {aboutCopy.who.paragraphs.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>
           </div>
-          <TrustPoints
-            label={aboutCopy.trustLabel}
-            className="mt-14 sm:mt-20"
-          />
+          <TrustPoints label={aboutCopy.trustLabel} className="mt-section" />
         </Container>
       </section>
 
-      <section
-        aria-labelledby="why-heading"
-        className="bg-subtle py-16 sm:py-24"
-      >
+      <section aria-labelledby="why-heading" className="bg-subtle py-section">
         <Container>
           <WhyBuyers />
         </Container>
@@ -50,7 +44,7 @@ export default function AboutPage() {
 
       <section
         aria-labelledby="about-categories-heading"
-        className="pt-16 sm:pt-24"
+        className="pt-section"
       >
         <Container>
           <SectionHeading
@@ -61,7 +55,7 @@ export default function AboutPage() {
               <TextLink href="/products">{aboutCopy.categories.link}</TextLink>
             }
           />
-          <div className="mt-10 sm:mt-12">
+          <div className="mt-stack">
             <CategoryCards linkPrefix={homeCopy.categories.linkPrefix} />
           </div>
         </Container>

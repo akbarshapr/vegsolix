@@ -12,13 +12,13 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "inline-flex items-center gap-2 text-sm font-medium text-positive",
+        "inline-flex items-center gap-2 text-md font-medium text-positive",
         className,
       )}
     >
       <span
         aria-hidden="true"
-        className="size-1.5 shrink-0 rounded-pill bg-rule-green"
+        className="size-2 shrink-0 rounded-pill bg-rule-green"
       />
       {children}
     </p>
@@ -29,30 +29,29 @@ type Props = {
   id?: string;
   eyebrow?: string;
   title: string;
-  children?: ReactNode;
   /** A link shown beside the heading on wide screens, below it on small ones. */
   action?: ReactNode;
   className?: string;
 };
 
+/**
+ * Section title, with an optional eyebrow and an optional link ("View all
+ * products") on the right on wide screens. Sections keep to the title and
+ * let their content speak; page introductions live in PageHeader.
+ */
 export function SectionHeading({
   id,
   eyebrow,
   title,
-  children,
   action,
   className,
 }: Props) {
   const heading = (
-    <div className="max-w-2xl">
+    <div className="max-w-3xl">
       {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
-      <h2
-        id={id}
-        className="text-3xl leading-tight font-medium tracking-tight sm:text-4xl"
-      >
+      <h2 id={id} className="text-title font-medium">
         {title}
       </h2>
-      {children && <div className="mt-4 text-lg text-muted">{children}</div>}
     </div>
   );
   if (!action) return <div className={className}>{heading}</div>;

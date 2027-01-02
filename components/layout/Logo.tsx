@@ -2,22 +2,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { common } from "@/content/pages";
 import { site } from "@/content/site";
-import { cn } from "@/lib/cn";
 
 /**
- * The logo from the company PDF, unchanged (480 × 273 px on white). It is
- * only ever shown smaller than that size, never stretched or redrawn.
+ * The header's home link: just the "VS" mark from the company logo (the
+ * footer shows the full logo with the name). Shown smaller than its file,
+ * never stretched or redrawn; the alt text names the company.
  */
-export function Logo({ className }: { className?: string }) {
+export function Logo() {
+  const { src, width, height } = site.logoMark;
   return (
-    <Link href="/" className={cn("inline-flex shrink-0", className)}>
+    <Link
+      href="/"
+      className="inline-flex min-h-11 shrink-0 items-center rounded-control"
+    >
       <Image
-        src={site.logo.src}
-        width={site.logo.width}
-        height={site.logo.height}
+        src={src}
+        width={width}
+        height={height}
         alt={common.logoAlt}
         loading="eager"
-        className="h-10 w-auto lg:h-11"
+        className="h-8 w-auto lg:h-9"
       />
     </Link>
   );

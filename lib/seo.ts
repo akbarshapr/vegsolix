@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { common, homeCopy } from "@/content/pages";
 import { site } from "@/content/site";
 
 type PageMetaInput = {
@@ -13,7 +14,7 @@ export const shareImage = {
   url: "/brand/og-image.png",
   width: 1200,
   height: 630,
-  alt: `${site.name} logo`,
+  alt: common.shareImageAlt,
 } as const;
 
 // Next.js replaces (not merges) nested objects like openGraph, so pages re-spread these.
@@ -24,7 +25,7 @@ const openGraphDefaults = {
   images: [{ ...shareImage }],
 };
 
-export const defaultTitle = `${site.shortName} – Fresh vegetables and fruits from South India`;
+export const defaultTitle = homeCopy.seo.title;
 
 /** Root defaults, used by app/layout.tsx. */
 export const baseMetadata: Metadata = {

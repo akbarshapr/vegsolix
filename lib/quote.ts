@@ -1,15 +1,15 @@
+import { quoteCopy, quoteMessageCopy } from "@/content/pages";
 import { getProduct, productName } from "@/content/products";
-import { site } from "@/content/site";
 import { monthNames } from "@/lib/months";
+
+const errorText = quoteCopy.errors;
+const label = quoteMessageCopy;
 
 export const quantityUnits = ["kg", "tonnes", "cartons", "containers"] as const;
 export type QuantityUnit = (typeof quantityUnits)[number];
 
 /** Product value for "a product that is not in the list". */
 export const OTHER_PRODUCT = "other";
-export const OTHER_PRODUCT_LABEL = "Other product (see message)";
-
-export const DEFAULT_LOCATION = "United Arab Emirates";
 
 /**
  * Character limits. They keep the WhatsApp and email links short enough to
@@ -52,8 +52,10 @@ export type QuoteFormValues = {
 export type TextField = Exclude<keyof QuoteFormValues, "lines">;
 
 export type QuoteErrors = Partial<Record<TextField | "products", string>> & {
-  /** Error per product row, by row index. */
+  /** Product error per row (shown on the product select), by row index. */
   lines?: Record<number, string>;
+  /** Quantity error per row (shown on the quantity field), by row index. */
+  quantities?: Record<number, string>;
 };
 
 export const emptyLine = (product = ""): ProductLine => ({
@@ -71,7 +73,7 @@ export function initialQuoteValues(slugs: string[] = []): QuoteFormValues {
       : [emptyLine()],
     packing: "",
     destination: "",
-    location: DEFAULT_LOCATION,
+    location: quoteCopy.delivery.locationDefault,
     requiredDate: "",
     name: "",
     company: "",
@@ -84,6 +86,24 @@ export function initialQuoteValues(slugs: string[] = []): QuoteFormValues {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_CHARS_RE = /^\+?[\d\s().-]+$/;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** Starts with a minus sign or dash: a negative amount. */
+const NEGATIVE_RE = /^[-−–]/;
+/** Zero in Western, Arabic-Indic and Persian digits. */
+const ZERO_RE = /[0٠۰]/g;
+
+/**
+ * A quantity is free text ("500", "2–3", "1,000", "approx. 20", "٥٠٠"), but
+ * when given it must contain a number above zero and must not be negative.
+ */
+function quantityError(quantity: string): string | undefined {
+  if (quantity.length > limits.quantity)
+    return errorText.tooLong(limits.quantity);
+  const value = quantity.trim();
+  if (!value) return undefined;
+  const hasNonZeroDigit = /\p{Nd}/u.test(value.replace(ZERO_RE, ""));
+  if (NEGATIVE_RE.test(value) || !hasNonZeroDigit) return errorText.quantity;
+  return undefined;
+}
 
 function parseDate(value: string): { y: number; m: number; d: number } | null {
   const match = DATE_RE.exec(value);
@@ -97,63 +117,72 @@ function parseDate(value: string): { y: number; m: number; d: number } | null {
   return valid ? { y, m, d } : null;
 }
 
-const tooLong = (max: number) =>
-  `Keep this to ${max.toLocaleString("en")} characters or fewer.`;
+/** The date in the buyer's own time zone as yyyy-mm-dd, like <input type="date">. */
+export function localDate(date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
 /**
  * Only the name, the destination, and at least one product or a message
  * are required. Returns an empty object when the values are valid.
+ * With `today` (yyyy-mm-dd), a required date before it is an error.
  */
-export function validateQuote(v: QuoteFormValues): QuoteErrors {
+export function validateQuote(v: QuoteFormValues, today?: string): QuoteErrors {
   const errors: QuoteErrors = {};
   const lineErrors: Record<number, string> = {};
+  const quantityErrors: Record<number, string> = {};
 
   v.lines.forEach((line, i) => {
-    if (line.quantity.length > limits.quantity) {
-      lineErrors[i] = tooLong(limits.quantity);
-    } else if (!line.product && line.quantity.trim()) {
-      lineErrors[i] = "Choose a product for this quantity, or remove the row.";
+    const quantity = quantityError(line.quantity);
+    if (quantity) quantityErrors[i] = quantity;
+
+    if (!line.product && line.quantity.trim()) {
+      lineErrors[i] = errorText.quantityWithoutProduct;
     } else if (
       line.product &&
       line.product !== OTHER_PRODUCT &&
       !getProduct(line.product)
     ) {
-      lineErrors[i] = "Choose a product from the list.";
+      lineErrors[i] = errorText.unknownProduct;
     } else if (!(quantityUnits as readonly string[]).includes(line.unit)) {
-      lineErrors[i] = "Choose a unit from the list.";
+      lineErrors[i] = errorText.unknownUnit;
     }
   });
   if (Object.keys(lineErrors).length) errors.lines = lineErrors;
+  if (Object.keys(quantityErrors).length) errors.quantities = quantityErrors;
 
   const chosen = v.lines.filter((line) => line.product);
   const message = v.message.trim();
   if (!chosen.length && !message) {
-    errors.products = "Choose at least one product, or write a message.";
+    errors.products = errorText.productsOrMessage;
   }
 
   if (!v.destination.trim()) {
-    errors.destination = "Enter the destination port or airport.";
+    errors.destination = errorText.destination;
   }
-  if (!v.name.trim()) errors.name = "Enter your name.";
+  if (!v.name.trim()) errors.name = errorText.name;
 
   const email = v.email.trim();
   if (email && !EMAIL_RE.test(email)) {
-    errors.email = "Enter an email address like name@company.com.";
+    errors.email = errorText.email;
   }
 
   const phone = v.phone.trim();
   const digits = phone.replace(/\D/g, "").length;
   if (phone && (!PHONE_CHARS_RE.test(phone) || digits < 7 || digits > 15)) {
-    errors.phone =
-      "Enter a phone number with the country code, like +971 50 123 4567.";
+    errors.phone = errorText.phone;
   }
 
   if (v.requiredDate && !parseDate(v.requiredDate)) {
-    errors.requiredDate = "Enter a valid date.";
+    errors.requiredDate = errorText.requiredDate;
+  } else if (v.requiredDate && today && v.requiredDate < today) {
+    // Both are yyyy-mm-dd, so comparing the text compares the dates.
+    errors.requiredDate = errorText.requiredDatePast;
   }
 
   if (chosen.some((line) => line.product === OTHER_PRODUCT) && !message) {
-    errors.message = "Describe the other product in your message.";
+    errors.message = errorText.describeOther;
   }
 
   const textLimits: [TextField, number][] = [
@@ -167,16 +196,22 @@ export function validateQuote(v: QuoteFormValues): QuoteErrors {
     ["message", limits.message],
   ];
   for (const [field, max] of textLimits) {
-    if (v[field].length > max) errors[field] = tooLong(max);
+    if (v[field].length > max) errors[field] = errorText.tooLong(max);
   }
 
   return errors;
 }
 
-export const hasErrors = (errors: QuoteErrors) =>
-  Object.entries(errors).some(([key, value]) =>
-    key === "lines" ? Object.keys(value ?? {}).length > 0 : Boolean(value),
+/** Number of messages: one per field, plus one per row error. */
+export const countErrors = (errors: QuoteErrors) =>
+  Object.values(errors).reduce<number>(
+    (n, value) =>
+      n +
+      (typeof value === "object" ? Object.keys(value).length : value ? 1 : 0),
+    0,
   );
+
+export const hasErrors = (errors: QuoteErrors) => countErrors(errors) > 0;
 
 /** A quote ready to put into words: product names resolved, blanks removed. */
 export type QuoteRequest = {
@@ -208,7 +243,7 @@ export function toQuoteRequest(v: QuoteFormValues): QuoteRequest {
       .map((line) => {
         const product = getProduct(line.product);
         return {
-          product: product ? productName(product) : OTHER_PRODUCT_LABEL,
+          product: product ? productName(product) : label.otherProduct,
           quantity: clean(line.quantity),
           unit: line.unit,
         };
@@ -244,21 +279,21 @@ export function formatQuoteMessage(q: QuoteRequest): string {
   });
 
   const blocks: string[][] = [
-    [`Quote request for ${site.name}`],
-    products.length ? ["Products:", ...products] : [],
+    [label.heading],
+    products.length ? [`${label.products}:`, ...products] : [],
     rows([
-      ["Packing", q.packing],
-      ["Destination", q.destination],
-      ["Country/city", q.location],
-      ["Required by", q.requiredDate && formatDate(clean(q.requiredDate))],
+      [label.packing, q.packing],
+      [label.destination, q.destination],
+      [label.location, q.location],
+      [label.requiredDate, q.requiredDate && formatDate(clean(q.requiredDate))],
     ]),
     rows([
-      ["Name", q.name],
-      ["Company", q.company],
-      ["Phone", q.phone],
-      ["Email", q.email],
+      [label.name, q.name],
+      [label.company, q.company],
+      [label.phone, q.phone],
+      [label.email, q.email],
     ]),
-    clean(q.message) ? ["Message:", clean(q.message)] : [],
+    clean(q.message) ? [`${label.message}:`, clean(q.message)] : [],
   ];
 
   return blocks
@@ -272,9 +307,9 @@ export function quoteSubject(q: QuoteRequest): string {
   const names = q.lines.map((line) => line.product);
   const products = names.length
     ? names.slice(0, 2).join(", ") +
-      (names.length > 2 ? ` +${names.length - 2} more` : "")
+      (names.length > 2 ? ` ${label.moreProducts(names.length - 2)}` : "")
     : "";
-  return ["Quote request", products, clean(q.company) || clean(q.name)]
+  return [label.subject, products, clean(q.company) || clean(q.name)]
     .filter(Boolean)
     .join(" – ");
 }

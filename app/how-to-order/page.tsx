@@ -21,21 +21,21 @@ export default function HowToOrderPage() {
         <p>{howToOrderCopy.intro}</p>
       </PageHeader>
 
-      <Container className="grid gap-16 pt-16 sm:pt-24 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+      <Container className="grid gap-section pt-section lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         <section aria-labelledby="steps-heading">
           <SectionHeading
             id="steps-heading"
             title={howToOrderCopy.stepsTitle}
           />
-          <OrderSteps className="mt-10" />
+          <OrderSteps className="mt-stack" />
         </section>
 
         <section aria-labelledby="faq-heading">
           <SectionHeading id="faq-heading" title={howToOrderCopy.faqTitle} />
-          <div className="mt-8">
+          <div className="mt-stack">
             <Faq items={howToOrderCopy.faqs} />
           </div>
-          <NoteBox className="mt-10" />
+          <NoteBox className="mt-12" />
         </section>
       </Container>
 
