@@ -73,10 +73,12 @@ export const site = {
   backgroundColor: "#ffffff",
 
   logo: {
-    // Taken unchanged from the PDF. TODO(owner): replace with the original logo file (SVG) when available.
+    // The PDF's logo (480 × 273 px), scaled down without redrawing to the size
+    // the site needs: sharp at 3× on the largest (footer) display.
+    // TODO(owner): replace with the original logo file (SVG) when available.
     src: "/brand/logo.png",
-    width: 480,
-    height: 273,
+    width: 320,
+    height: 182,
   },
 } as const;
 

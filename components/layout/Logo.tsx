@@ -4,8 +4,8 @@ import { common } from "@/content/pages";
 import { site } from "@/content/site";
 
 /**
- * The logo from the company PDF, unchanged (480 × 273 px on white). It is
- * only ever shown smaller than that size, never stretched or redrawn.
+ * The logo from the company PDF, scaled down to 320 × 182 px on white. It
+ * is only ever shown smaller than that size, never stretched or redrawn.
  */
 export function Logo() {
   return (

@@ -295,6 +295,8 @@ export const quoteCopy = {
       `Keep this to ${max.toLocaleString("en")} characters or fewer.`,
     quantityWithoutProduct:
       "Choose a product for this quantity, or remove the row.",
+    quantity:
+      "Enter a quantity above zero, like 500 or 2–3, or leave it blank.",
     unknownProduct: "Choose a product from the list.",
     unknownUnit: "Choose a unit from the list.",
     productsOrMessage: "Choose at least one product, or write a message.",

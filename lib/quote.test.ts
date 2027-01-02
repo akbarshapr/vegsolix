@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   OTHER_PRODUCT,
+  countErrors,
   formatDate,
   formatQuoteMessage,
   hasErrors,
@@ -189,6 +190,54 @@ describe("validateQuote", () => {
       ],
     });
     expect(Object.keys(errors.lines ?? {})).toEqual(["1", "2"]);
+  });
+
+  it("accepts blank and positive quantities, in any digits", () => {
+    for (const quantity of [
+      "",
+      "500",
+      "2–3",
+      "1,000",
+      "0.5",
+      "approx. 20",
+      "١٠",
+      "٥٠٠",
+    ]) {
+      const errors = validateQuote({
+        ...minimalValues,
+        lines: [{ product: "coconut", quantity, unit: "kg" }],
+      });
+      expect(errors, quantity).toEqual({});
+    }
+  });
+
+  it("flags zero, negative and non-numeric quantities on the quantity field", () => {
+    for (const quantity of ["0", "0.0", "٠", "-5", "−5", "– 5", "abc", "-"]) {
+      const errors = validateQuote({
+        ...minimalValues,
+        lines: [
+          { product: "coconut", quantity: "10", unit: "kg" },
+          { product: "shallots", quantity, unit: "kg" },
+        ],
+      });
+      expect(Object.keys(errors.quantities ?? {}), quantity).toEqual(["1"]);
+      expect(errors.lines, quantity).toBeUndefined();
+    }
+  });
+
+  it("counts one error per field and per row", () => {
+    const errors = validateQuote({
+      ...minimalValues,
+      name: "",
+      lines: [
+        { product: "", quantity: "-1", unit: "kg" },
+        { product: "coconut", quantity: "0", unit: "kg" },
+      ],
+    });
+    // name; row 1 needs a product; rows 1 and 2 have bad quantities
+    expect(countErrors(errors)).toBe(4);
+    expect(hasErrors(errors)).toBe(true);
+    expect(countErrors({ name: undefined, lines: {} })).toBe(0);
   });
 
   it("checks optional phone and email only when given", () => {

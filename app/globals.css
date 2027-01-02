@@ -116,6 +116,8 @@
 @layer base {
   html {
     scroll-padding-top: 6rem; /* keep anchored content clear of the sticky header */
+    /* and keep focused controls clear of the bottom bar and WhatsApp button */
+    scroll-padding-bottom: 5rem;
   }
 
   body {

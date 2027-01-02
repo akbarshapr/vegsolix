@@ -27,6 +27,7 @@ import { writeEnquiry } from "@/lib/enquiry-list";
 import { quoteMailtoUrl } from "@/lib/mailto";
 import {
   OTHER_PRODUCT,
+  countErrors,
   emptyLine,
   formatQuoteMessage,
   hasErrors,
@@ -69,13 +70,6 @@ function withKeys(values: QuoteFormValues): FormState {
     lines: values.lines.map((line, i) => ({ ...line, key: i })),
   };
 }
-
-const countErrors = (errors: QuoteErrors) =>
-  Object.entries(errors).reduce(
-    (n, [key, value]) =>
-      n + (key === "lines" ? Object.keys(value ?? {}).length : value ? 1 : 0),
-    0,
-  );
 
 /**
  * Quote request form. It never sends anything itself: the buttons open
@@ -141,8 +135,16 @@ export function QuoteForm({
     }));
     setErrors((e) => {
       const lines = { ...e.lines };
+      const quantities = { ...e.quantities };
       delete lines[index];
-      return { ...e, lines, products: undefined, message: undefined };
+      delete quantities[index];
+      return {
+        ...e,
+        lines,
+        quantities,
+        products: undefined,
+        message: undefined,
+      };
     });
     edited();
   };
@@ -175,13 +177,15 @@ export function QuoteForm({
     const found = validateQuote(values);
     setErrors(found);
     if (!hasErrors(found)) return true;
+    const productError = (i: number) =>
+      Boolean(found.lines?.[i] || (i === 0 && found.products));
     const lineIndex = values.lines.findIndex(
-      (_, i) => found.lines?.[i] || (i === 0 && found.products),
+      (_, i) => productError(i) || found.quantities?.[i],
     );
-    const firstId =
-      lineIndex >= 0
-        ? `product-${values.lines[lineIndex].key}`
-        : fieldOrder.find((field) => found[field]);
+    const line = values.lines[lineIndex];
+    const firstId = line
+      ? `${productError(lineIndex) ? "product" : "quantity"}-${line.key}`
+      : fieldOrder.find((field) => found[field]);
     if (firstId) document.getElementById(firstId)?.focus();
     return false;
   };
@@ -257,6 +261,8 @@ export function QuoteForm({
             const productId = `product-${line.key}`;
             const lineError = errors.lines?.[i];
             const errorId = `line-${line.key}-error`;
+            const quantityError = errors.quantities?.[i];
+            const quantityErrorId = `quantity-${line.key}-error`;
             const taken = chosenElsewhere(i);
             const invalid = Boolean(lineError || (i === 0 && errors.products));
             return (
@@ -304,8 +310,8 @@ export function QuoteForm({
                     </select>
                   </div>
 
-                  <div className="flex items-end gap-2 sm:contents">
-                    <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-end gap-2 sm:contents">
+                    <div className="min-w-0 grow basis-20">
                       <label
                         htmlFor={`quantity-${line.key}`}
                         className="mb-1.5 block font-medium"
@@ -326,6 +332,10 @@ export function QuoteForm({
                           setLine(i, { quantity: e.target.value })
                         }
                         maxLength={limits.quantity}
+                        aria-invalid={quantityError ? true : undefined}
+                        aria-describedby={
+                          quantityError ? quantityErrorId : undefined
+                        }
                         dir="auto"
                         className={controlClasses}
                       />
@@ -368,6 +378,9 @@ export function QuoteForm({
                   </button>
                 </div>
                 {lineError && <FieldError id={errorId}>{lineError}</FieldError>}
+                {quantityError && (
+                  <FieldError id={quantityErrorId}>{quantityError}</FieldError>
+                )}
               </li>
             );
           })}

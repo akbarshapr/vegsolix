@@ -52,8 +52,10 @@ export type QuoteFormValues = {
 export type TextField = Exclude<keyof QuoteFormValues, "lines">;
 
 export type QuoteErrors = Partial<Record<TextField | "products", string>> & {
-  /** Error per product row, by row index. */
+  /** Product error per row (shown on the product select), by row index. */
   lines?: Record<number, string>;
+  /** Quantity error per row (shown on the quantity field), by row index. */
+  quantities?: Record<number, string>;
 };
 
 export const emptyLine = (product = ""): ProductLine => ({
@@ -84,6 +86,24 @@ export function initialQuoteValues(slugs: string[] = []): QuoteFormValues {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_CHARS_RE = /^\+?[\d\s().-]+$/;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** Starts with a minus sign or dash: a negative amount. */
+const NEGATIVE_RE = /^[-−–]/;
+/** Zero in Western, Arabic-Indic and Persian digits. */
+const ZERO_RE = /[0٠۰]/g;
+
+/**
+ * A quantity is free text ("500", "2–3", "1,000", "approx. 20", "٥٠٠"), but
+ * when given it must contain a number above zero and must not be negative.
+ */
+function quantityError(quantity: string): string | undefined {
+  if (quantity.length > limits.quantity)
+    return errorText.tooLong(limits.quantity);
+  const value = quantity.trim();
+  if (!value) return undefined;
+  const hasNonZeroDigit = /\p{Nd}/u.test(value.replace(ZERO_RE, ""));
+  if (NEGATIVE_RE.test(value) || !hasNonZeroDigit) return errorText.quantity;
+  return undefined;
+}
 
 function parseDate(value: string): { y: number; m: number; d: number } | null {
   const match = DATE_RE.exec(value);
@@ -104,11 +124,13 @@ function parseDate(value: string): { y: number; m: number; d: number } | null {
 export function validateQuote(v: QuoteFormValues): QuoteErrors {
   const errors: QuoteErrors = {};
   const lineErrors: Record<number, string> = {};
+  const quantityErrors: Record<number, string> = {};
 
   v.lines.forEach((line, i) => {
-    if (line.quantity.length > limits.quantity) {
-      lineErrors[i] = errorText.tooLong(limits.quantity);
-    } else if (!line.product && line.quantity.trim()) {
+    const quantity = quantityError(line.quantity);
+    if (quantity) quantityErrors[i] = quantity;
+
+    if (!line.product && line.quantity.trim()) {
       lineErrors[i] = errorText.quantityWithoutProduct;
     } else if (
       line.product &&
@@ -121,6 +143,7 @@ export function validateQuote(v: QuoteFormValues): QuoteErrors {
     }
   });
   if (Object.keys(lineErrors).length) errors.lines = lineErrors;
+  if (Object.keys(quantityErrors).length) errors.quantities = quantityErrors;
 
   const chosen = v.lines.filter((line) => line.product);
   const message = v.message.trim();
@@ -169,10 +192,16 @@ export function validateQuote(v: QuoteFormValues): QuoteErrors {
   return errors;
 }
 
-export const hasErrors = (errors: QuoteErrors) =>
-  Object.entries(errors).some(([key, value]) =>
-    key === "lines" ? Object.keys(value ?? {}).length > 0 : Boolean(value),
+/** Number of messages: one per field, plus one per row error. */
+export const countErrors = (errors: QuoteErrors) =>
+  Object.values(errors).reduce<number>(
+    (n, value) =>
+      n +
+      (typeof value === "object" ? Object.keys(value).length : value ? 1 : 0),
+    0,
   );
+
+export const hasErrors = (errors: QuoteErrors) => countErrors(errors) > 0;
 
 /** A quote ready to put into words: product names resolved, blanks removed. */
 export type QuoteRequest = {

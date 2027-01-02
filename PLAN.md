@@ -117,7 +117,7 @@ Follow the PDF so that the site and the catalogue clearly belong together: clean
 | pale blue / pale green | `#F2F6FB` / `#EAF5E8` | One section band per page; the "Please note" box |
 | line-strong | `#7A889C` | Borders of form fields, chips and outline buttons (3.6:1) |
 
-- Font: Poppins. Logo: the PDF copy (480 × 273 px on white), never stretched or redrawn, and temporary until Q9.
+- Font: Poppins. Logo: the PDF copy on white (480 × 273 px, served scaled down to 320 × 182 px), never stretched or redrawn, and temporary until Q9.
 - Product cards keep the catalogue's content and numbering: name with its catalogue number, description, then the min. order, packing and availability rows. A 12-month strip sits directly under the availability row, only when the months vary (a season or a peak), so the text above it is its key: solid green marks the months the text names, soft green the rest of a year-round product's months, grey months with no supply. Plain year-round products show no strip. The home page uses a compact card: name, one availability line with a calendar icon, and the enquiry button (no strip, no catalogue number).
 - Cards work without photos. No stock or AI images presented as the company's own.
 - Always-visible enquiry paths: "Request a quote" in the header, and a bottom bar on mobile (a WhatsApp button, or the enquiry list count and Continue) that never covers form controls.

@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { NavLink } from "@/components/layout/NavLink";
@@ -9,10 +10,17 @@ import { common } from "@/content/pages";
 
 /**
  * Disclosure menu for small screens. Closes on Escape (focus returns to the
- * button), on a click outside, and when a link is chosen.
+ * button), on a click outside, when a link is chosen, and when the page
+ * changes some other way, such as the browser's Back button.
  */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const [shownPath, setShownPath] = useState(pathname);
+  if (pathname !== shownPath) {
+    setShownPath(pathname);
+    setOpen(false);
+  }
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -68,7 +76,7 @@ export function MobileNav() {
                   href={item.href}
                   onClick={() => setOpen(false)}
                   className="flex min-h-12 items-center border-b border-border text-lg font-medium text-muted hover:text-heading"
-                  activeClassName="text-heading"
+                  activeClassName="text-heading underline decoration-rule-green decoration-2 underline-offset-8"
                 >
                   {item.label}
                 </NavLink>
