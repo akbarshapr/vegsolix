@@ -46,7 +46,7 @@ It is used for canonical URLs, Open Graph tags, `sitemap.xml`, `robots.txt` and 
 
 ## Hosting
 
-`out/` is plain static files and can go on any static host. A static export can't set response headers itself, so add these on the host (for example Netlify `_headers`, Vercel `vercel.json` or Cloudflare Pages `_headers`):
+`out/` is plain static files and can go on any static host. A static export can't set response headers itself, so add these on the host. `vercel.json` already sets them for Vercel; on other hosts use, for example, Netlify `_headers` or Cloudflare Pages `_headers`:
 
 ```
 X-Content-Type-Options: nosniff
@@ -56,7 +56,9 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 ```
 
-Add `Strict-Transport-Security: max-age=63072000; includeSubDomains` once the final domain serves HTTPS. The site loads no third-party scripts, fonts, trackers or cookies. The enquiry list is kept only in the visitor's browser (`localStorage`).
+Add `Strict-Transport-Security: max-age=63072000; includeSubDomains` once the final domain serves HTTPS.
+
+**Vercel:** import the GitHub repo (framework Next.js, other settings default) and add the environment variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so the build uses the pnpm version in `package.json`. Leave `NEXT_PUBLIC_SITE_URL` unset on review deployments so they stay `noindex`. Vercel's Hobby plan is for personal or non-commercial use only, so the live company site needs the Pro plan or another static host. The site loads no third-party scripts, fonts, trackers or cookies. The enquiry list is kept only in the visitor's browser (`localStorage`).
 
 ## Before launch
 

@@ -276,7 +276,8 @@ Later: server delivery (Formspree or Web3Forms, or a serverless route if static 
 - [x] Privacy page
 - [ ] ~~Analytics~~: dropped. No trackers or cookies unless the owner asks.
 - [ ] Answer the launch blockers (§3 Q1, Q10)
-- [ ] Deploy with the custom domain and `NEXT_PUBLIC_SITE_URL`, plus security headers on the host
+- [ ] Review deployment on Vercel: `NEXT_PUBLIC_SITE_URL` unset (so `noindex`), security headers from `vercel.json`
+- [ ] Deploy with the custom domain and `NEXT_PUBLIC_SITE_URL`, plus security headers on the host. Vercel Hobby is non-commercial only: use Pro or another static host
 
 ### Phase 3: Growth
 - [ ] Server-side quote delivery + auto-reply
