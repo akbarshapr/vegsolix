@@ -6,7 +6,7 @@ export function NoteBox({ className }: { className?: string }) {
   return (
     <aside
       aria-labelledby="catalogue-note"
-      className={cn("rounded-card bg-subtle-green p-6 sm:p-7", className)}
+      className={cn("rounded-card bg-subtle-green p-6 sm:p-8", className)}
     >
       <h2 id="catalogue-note" className="text-base font-medium">
         {catalogueNote.title}

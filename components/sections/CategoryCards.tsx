@@ -9,11 +9,11 @@ import { cn } from "@/lib/cn";
  */
 export function CategoryCards({ linkPrefix }: { linkPrefix: string }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {categories.map((category, i) => (
         <li
           key={category.id}
-          className="flex flex-col rounded-card border border-border bg-surface p-6"
+          className="flex flex-col rounded-card border border-border bg-surface p-5 sm:p-6"
         >
           <span
             aria-hidden="true"

@@ -15,8 +15,9 @@ const waHref = whatsappUrl(common.whatsappGreeting);
 /**
  * Bottom-of-screen actions. With products in the enquiry list, a bar that
  * sits in the page flow (sticky, so it never hides the end of the page)
- * leads to the quote form. Otherwise a small WhatsApp button; the footer
- * keeps room for it so it never covers the last content. Hidden on the
+ * leads to the quote form. Otherwise a small WhatsApp button, icon-only on
+ * phones so it stays clear of the hero's quote button; the footer keeps room
+ * for it so it never covers the last content. Hidden on the
  * quote page, which has its own WhatsApp button and contact details.
  */
 export function BottomBar() {
@@ -31,10 +32,10 @@ export function BottomBar() {
         href={waHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed right-4 bottom-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-pill bg-positive px-5 font-medium text-on-primary shadow-soft transition-colors duration-150 hover:bg-primary sm:right-6 sm:bottom-6 print:hidden"
+        className="fixed right-4 bottom-4 z-30 inline-flex size-12 items-center justify-center gap-2 rounded-pill bg-positive font-medium text-on-primary shadow-soft transition-colors duration-150 hover:bg-primary sm:right-6 sm:bottom-6 sm:size-auto sm:min-h-12 sm:px-5 print:hidden"
       >
         <MessageCircle aria-hidden="true" className="size-5" />
-        {common.whatsapp}
+        <span className="max-sm:sr-only">{common.whatsapp}</span>
         <span className="sr-only">
           {" "}
           {common.chatOnWhatsapp}

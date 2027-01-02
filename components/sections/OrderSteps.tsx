@@ -30,7 +30,7 @@ export function OrderSteps({
           >
             <span
               aria-hidden="true"
-              className="text-sm font-medium text-positive tabular-nums"
+              className="w-6 shrink-0 text-sm font-medium text-positive tabular-nums"
             >
               {stepNumber(i)}
             </span>
